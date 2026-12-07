@@ -1,13 +1,12 @@
 /// App identity and store links (iPhone / App Store only).
 abstract final class AppConfig {
-  static const String appDisplayName = 'Recora With Edit And Redaction';
-  static const String appName = 'Recora With Edit And Redaction';
-  static const String splashName = 'Recora With Edit And Redaction';
+  static const String appDisplayName = 'XRecorder - Screen Recorder';
+  static const String appName = 'XRecorder - Screen Recorder';
+  static const String splashName = 'XRecorder - Screen Recorder';
   static const String splashSubtitle = 'Record · Edit · Protect';
   static const String appTagline = 'Record · Edit · Protect';
 
-  static const String appStoreSubtitle =
-      'Screen recorder with Privacy Score';
+  static const String appStoreSubtitle = 'Screen Recorder';
 
   static const String packageName = 'com.screenrecorder.protect';
   static const String broadcastExtensionBundleId =

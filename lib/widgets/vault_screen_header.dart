@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_design.dart';
 import '../theme/context_extensions.dart';
 
-/// Premium page header — dark band with purple accent underline.
+/// Premium page header — dark band with orange accent underline.
 class VaultScreenHeader extends StatelessWidget {
   const VaultScreenHeader({
     super.key,

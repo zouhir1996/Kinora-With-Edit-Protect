@@ -674,7 +674,7 @@ class _VideoZoomStudioScreenState extends State<VideoZoomStudioScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Drag the purple handle on preview to set zoom center.',
+              'Drag the orange handle on preview to set zoom center.',
               style: TextStyle(fontSize: 11, color: palette.textSecondary),
             ),
           ],

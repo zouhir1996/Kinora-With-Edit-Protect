@@ -12,7 +12,7 @@ class BroadcastSetupViewController: UIViewController {
     view.backgroundColor = UIColor(red: 0.973, green: 0.976, blue: 0.980, alpha: 1.0)
 
     let titleLabel = UILabel()
-    titleLabel.text = "Recora With Edit And Redaction"
+    titleLabel.text = "XRecorder - Screen Recorder"
     titleLabel.font = .systemFont(ofSize: 24, weight: .bold)
     titleLabel.textAlignment = .center
     titleLabel.textColor = UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1.0)
@@ -28,7 +28,7 @@ class BroadcastSetupViewController: UIViewController {
     let startButton = UIButton(type: .system)
     startButton.setTitle("Start Broadcast", for: .normal)
     startButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
-    startButton.backgroundColor = UIColor(red: 0.435, green: 0.122, blue: 0.745, alpha: 1.0)
+    startButton.backgroundColor = UIColor(red: 0.988, green: 0.463, blue: 0.012, alpha: 1.0)
     startButton.setTitleColor(.white, for: .normal)
     startButton.layer.cornerRadius = 14
     startButton.contentEdgeInsets = UIEdgeInsets(top: 14, left: 24, bottom: 14, right: 24)
@@ -71,7 +71,7 @@ class BroadcastSetupViewController: UIViewController {
   private func userDidFinishSetup() {
     let broadcastURL = URL(string: "https://shrec.local/broadcast")!
     let setupInfo: [String: NSCoding & NSObjectProtocol] = [
-      "broadcastName": "Recora With Edit And Redaction" as NSString,
+      "broadcastName": "XRecorder - Screen Recorder" as NSString,
     ]
     extensionContext?.completeRequest(withBroadcast: broadcastURL, setupInfo: setupInfo)
   }

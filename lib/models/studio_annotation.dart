@@ -155,7 +155,7 @@ class StudioAnnotation {
           height: 0.05,
           x2: 0.75,
           y2: 0.55,
-          color: const Color(0xFF6F1FBE),
+          color: const Color(0xFFFC7603),
         );
       case StudioAnnotationType.rectangle:
         return StudioAnnotation(
@@ -166,7 +166,7 @@ class StudioAnnotation {
           top: 0.3,
           width: 0.45,
           height: 0.22,
-          color: const Color(0xFF6F1FBE),
+          color: const Color(0xFFFC7603),
         );
       case StudioAnnotationType.circle:
         return StudioAnnotation(
@@ -177,7 +177,7 @@ class StudioAnnotation {
           top: 0.3,
           width: 0.35,
           height: 0.2,
-          color: const Color(0xFF6F1FBE),
+          color: const Color(0xFFFC7603),
         );
       case StudioAnnotationType.highlight:
         return StudioAnnotation(

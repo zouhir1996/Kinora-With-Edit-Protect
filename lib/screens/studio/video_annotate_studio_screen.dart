@@ -743,7 +743,7 @@ class _VideoAnnotateStudioScreenState extends State<VideoAnnotateStudioScreen> {
 
 const _paletteColors = <Color>[
   Color(0xFFFFFFFF),
-  Color(0xFF6F1FBE),
+  Color(0xFFFC7603),
   Color(0xFFFFEB3B),
   Color(0xFF4CAF50),
   Color(0xFF2196F3),
@@ -752,7 +752,7 @@ const _paletteColors = <Color>[
 ];
 
 const _shapeColors = <Color>[
-  Color(0xFF6F1FBE),
+  Color(0xFFFC7603),
   Color(0xFFFFFFFF),
   Color(0xFFE53935),
   Color(0xFF2196F3),
@@ -1065,7 +1065,7 @@ class _ShapePreviewPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final selPaint = Paint()
-      ..color = const Color(0xFF6F1FBE)
+      ..color = const Color(0xFFFC7603)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
 

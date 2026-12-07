@@ -34,7 +34,7 @@ const onboardingPages = [
       'Countdown before Apple’s recorder',
     ],
     icon: Icons.fiber_manual_record,
-    colors: [Color(0xFF8B4FD9), Color(0xFF350283)],
+    colors: [Color(0xFFFCB650), Color(0xFFD70F02)],
     accentColor: AppColors.primaryOrange,
   ),
   OnboardingPageData(
@@ -48,7 +48,7 @@ const onboardingPages = [
       'Clip library & session summary',
     ],
     icon: Icons.movie_filter_outlined,
-    colors: [Color(0xFFA78BFA), Color(0xFF6F1FBE)],
+    colors: [Color(0xFFFFB86B), Color(0xFFFC7603)],
     accentColor: AppColors.primaryOrangeLight,
   ),
   OnboardingPageData(
@@ -62,7 +62,7 @@ const onboardingPages = [
       'Share with an optional check',
     ],
     icon: Icons.security_rounded,
-    colors: [Color(0xFFC4A8F0), Color(0xFF2E027B)],
+    colors: [Color(0xFFFFD0A8), Color(0xFFC41E02)],
     accentColor: AppColors.splashOrange,
   ),
 ];

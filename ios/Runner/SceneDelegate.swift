@@ -24,6 +24,13 @@ class SceneDelegate: FlutterSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
+    // Match LaunchScreen / brand orange so the pre-Flutter frame is never purple.
+    window?.backgroundColor = UIColor(
+      red: 0.9882352941,
+      green: 0.4627450980,
+      blue: 0.0117647059,
+      alpha: 1.0
+    )
     configureReplayKitChannelIfNeeded()
     configurePhotosChannelIfNeeded()
   }

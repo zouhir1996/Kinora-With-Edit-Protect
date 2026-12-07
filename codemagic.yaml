@@ -1,4 +1,4 @@
-# Codemagic iOS release for Recora With Edit And Redaction.
+# Codemagic iOS release for XRecorder - Screen Recorder.
 # Requires App Store Connect integration + 3 App Store profiles (app + 2 extensions).
 
 workflows:
