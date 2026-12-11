@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../controllers/recording_status_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_design.dart';
 
-/// Persistent banner shown at the top of the app while recording is active.
+/// Persistent banner shown while recording is active.
+///
+/// Tap to stamp a capture marker at the current elapsed time. Markers are
+/// attached to the newest Photos clip after import.
 class GlobalRecordingIndicator extends StatefulWidget {
   const GlobalRecordingIndicator({
     super.key,
@@ -22,6 +26,7 @@ class _GlobalRecordingIndicatorState extends State<GlobalRecordingIndicator>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
+  String? _flashLabel;
 
   @override
   void initState() {
@@ -65,10 +70,31 @@ class _GlobalRecordingIndicatorState extends State<GlobalRecordingIndicator>
   }
 
   String _label(RecordingStatusController status) {
+    if (_flashLabel != null) return _flashLabel!;
     if (status.statusLabel.isNotEmpty) return status.statusLabel;
     if (status.appOnlyRecording) return 'Recording in-app…';
     if (status.broadcastActive) return 'Capturing clip…';
     return 'Recording…';
+  }
+
+  void _onTap() {
+    final marker = widget.controller.stampMarker();
+    if (marker == null) {
+      if (!widget.controller.canStampMarker) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text('Markers are available once capture has started.'),
+          ),
+        );
+      }
+      return;
+    }
+    HapticFeedback.lightImpact();
+    setState(() => _flashLabel = 'Marked ${marker.timecode}');
+    Future<void>.delayed(const Duration(milliseconds: 1200), () {
+      if (!mounted) return;
+      setState(() => _flashLabel = null);
+    });
   }
 
   @override
@@ -86,24 +112,27 @@ class _GlobalRecordingIndicatorState extends State<GlobalRecordingIndicator>
           top: topPadding + 8,
           left: 12,
           right: 12,
-          child: IgnorePointer(
-            child: Material(
-              elevation: 8,
-              shadowColor: AppColors.recordRed.withValues(alpha: 0.45),
+          child: Material(
+            elevation: 8,
+            shadowColor: AppColors.recordRed.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(AppDesign.radiusMd),
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _onTap,
               borderRadius: BorderRadius.circular(AppDesign.radiusMd),
-              color: Colors.transparent,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Ink(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
                       AppColors.recordRed,
-                      AppColors.recordRedGlow.withValues(alpha: 0.95),
+                      AppColors.ink.withValues(alpha: 0.92),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(AppDesign.radiusMd),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: Colors.white.withValues(alpha: 0.22),
                   ),
                 ),
                 child: Row(
@@ -128,9 +157,6 @@ class _GlobalRecordingIndicatorState extends State<GlobalRecordingIndicator>
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(AppDesign.radiusXs),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                        ),
                       ),
                       child: const Text(
                         'REC',
@@ -155,24 +181,32 @@ class _GlobalRecordingIndicatorState extends State<GlobalRecordingIndicator>
                         ),
                       ),
                     ),
-                    if (status.broadcastActive)
-                      Icon(
-                        Icons.cast_rounded,
-                        size: 18,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      )
-                    else if (status.appOnlyRecording)
-                      Icon(
-                        Icons.smartphone_rounded,
-                        size: 18,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      )
-                    else
-                      Icon(
-                        Icons.fiber_manual_record_rounded,
-                        size: 14,
-                        color: Colors.white.withValues(alpha: 0.9),
+                    if (status.markerCount > 0) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${status.markerCount}',
+                          style: const TextStyle(
+                            color: AppColors.goldSoft,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
+                      const SizedBox(width: 8),
+                    ],
+                    Icon(
+                      Icons.flag_outlined,
+                      size: 18,
+                      color: Colors.white.withValues(alpha: 0.92),
+                    ),
                   ],
                 ),
               ),

@@ -1,3 +1,4 @@
+import AVFAudio
 import Flutter
 import UIKit
 import ReplayKit
@@ -6,7 +7,7 @@ import Photos
 class SceneDelegate: FlutterSceneDelegate {
   private let replayKitChannelName = "azrecorder/replaykit"
   private let replayKitExtensionBundleIdKey = "ReplayKitBroadcastExtensionBundleId"
-  private let appGroupId = "group.com.screenrecorder.protect.shared"
+  private let appGroupId = "group.com.screenrecorder.redact.shared"
   private let broadcastStatusKey = "replaykit_broadcast_status"
   private let lastSavedPathKey = "replaykit_last_saved_path"
   private let shouldRefreshVideosKey = "replaykit_should_refresh_videos"
@@ -147,6 +148,8 @@ class SceneDelegate: FlutterSceneDelegate {
             )
           )
         }
+      case "requestMicrophonePermission":
+        self.requestMicrophonePermission(result: result)
       case "getBroadcastAudioDebugReport":
         let path = (call.arguments as? [String: Any])?["mp4Path"] as? String
         result(BroadcastAudioDebugReader.reportDictionary(revalidateMp4AtPath: path))
@@ -268,6 +271,23 @@ class SceneDelegate: FlutterSceneDelegate {
     }
   }
 
+  private func requestMicrophonePermission(result: @escaping FlutterResult) {
+    if #available(iOS 17.0, *) {
+      AVAudioApplication.requestRecordPermission { granted in
+        DispatchQueue.main.async {
+          result(granted)
+        }
+      }
+      return
+    }
+
+    AVAudioSession.sharedInstance().requestRecordPermission { granted in
+      DispatchQueue.main.async {
+        result(granted)
+      }
+    }
+  }
+
   private func stopScreenRecording(result: @escaping FlutterResult) {
     guard #available(iOS 14.0, *) else {
       result(
@@ -292,7 +312,7 @@ class SceneDelegate: FlutterSceneDelegate {
     }
 
     let outputURL = FileManager.default.temporaryDirectory
-      .appendingPathComponent("shrec-\(Int(Date().timeIntervalSince1970)).mp4")
+      .appendingPathComponent("kinora-\(Int(Date().timeIntervalSince1970)).mp4")
 
     RPScreenRecorder.shared().stopRecording(withOutput: outputURL) { [weak self] error in
       guard let self else { return }
@@ -333,7 +353,7 @@ class SceneDelegate: FlutterSceneDelegate {
     guard #available(iOS 14.0, *) else {
       completion(
         NSError(
-          domain: "SH Shield",
+          domain: "Kinora",
           code: 2,
           userInfo: [NSLocalizedDescriptionKey: "Saving videos requires iOS 14 or later."]
         )
@@ -345,7 +365,7 @@ class SceneDelegate: FlutterSceneDelegate {
       guard status == .authorized || status == .limited else {
         completion(
           NSError(
-            domain: "SH Shield",
+            domain: "Kinora",
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: "Photos permission denied."]
           )

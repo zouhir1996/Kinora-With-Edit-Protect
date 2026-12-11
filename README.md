@@ -1,32 +1,41 @@
-# Recora With Edit And Redaction
+# Kinora With Edit & Protect
 
-Professional iPhone screen recorder with Video Studio editing and optional on-device privacy tools. Record, edit, redact sensitive info, and share a safer copy.
+Screen studio for iPhone. Record the screen, edit the clip, and protect sensitive parts before you share.
 
-## Features
+## What it does
 
-- Record — ReplayKit full-device capture with real quality presets
-- Video Studio — trim, merge, annotate, guided zoom, social export presets
-- Redact — OCR scan, Privacy Score, cover regions, safe export
-- Protect videos from Photos (not only in-app captures)
-- No account · No cloud upload of videos
-- Built exclusively for iPhone / App Store
+- Capture — ReplayKit full-device recording with quality profiles, countdown, and tap-to-flag markers on the live REC banner
+- Library — Photos-backed clips, working-set pins/notes, duration filters, and marker seek in the player
+- Studio — trim, merge, annotate, guided zoom, and social export presets
+- Review — optional on-device scan for emails and phone numbers, cover regions, and a safer export
+- No account, and recordings are not uploaded by Kinora
 
 ## Identifiers
 
-- Display name: **Recora With Edit And Redaction**
-- Bundle ID: `com.screenrecorder.protect`
-- App Group: `group.com.screenrecorder.protect.shared`
-- Privacy / Support: `https://sites.google.com/view/screen-recorder-with-redaction/home`
+Signing and recording stay on the existing App Store identifiers:
+
+- Display name: **Kinora With Edit & Protect**
+- Bundle ID: `com.screenrecorder.redact`
+- Broadcast extension: `com.screenrecorder.redact.BroadcastExtension`
+- App Group: `group.com.screenrecorder.redact.shared`
+- Privacy: `https://sites.google.com/view/privacy--az-recorder-/home`
+- Support: `https://sites.google.com/view/sup-az-recorder-screen/home`
 - Support email: `impro19dev@gmail.com`
 
-See [docs/app_store_submission.md](docs/app_store_submission.md) for App Store copy and checklist.
+The bundle ID and App Group are unchanged on purpose. ReplayKit, the shared recording container, and the current provisioning profiles depend on them.
+
+## Language
+
+The interface and system permission strings are English.
 
 ## Develop
 
 ```bash
 flutter pub get
+flutter test
 flutter run
 ```
 
 Full-device capture needs a physical iPhone.
-# Recora-With-Edit-And-Redaction
+
+See [docs/app_store_submission.md](docs/app_store_submission.md) for App Store copy.

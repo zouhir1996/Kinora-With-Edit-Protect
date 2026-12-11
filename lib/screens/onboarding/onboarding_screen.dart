@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
+import '../../core/identity/product_identity.dart';
+import '../../services/photos_permission_service.dart';
 import '../../theme/app_design.dart';
 import '../../theme/context_extensions.dart';
-import '../../widgets/feature_check_item.dart';
 import '../home/main_shell.dart';
 import 'onboarding_data.dart';
 
@@ -21,17 +21,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
   Future<void> _finish() async {
+    // Ask for Photos before the first Capture/Library visit so saving works.
+    await PhotosPermissionService.ensureAccess();
     await widget.onComplete();
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const MainShell()),
+      PageRouteBuilder<void>(
+        transitionDuration: AppDesign.motionMedium,
+        pageBuilder: (_, _, _) => const MainShell(),
+        transitionsBuilder: (_, animation, _, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
     );
   }
 
   void _next() {
     if (_currentPage < onboardingPages.length - 1) {
       _controller.nextPage(
-        duration: const Duration(milliseconds: 350),
+        duration: AppDesign.motionMedium,
         curve: Curves.easeOutCubic,
       );
     } else {
@@ -47,8 +55,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLastPage = _currentPage == onboardingPages.length - 1;
     final palette = context.palette;
+    final isLastPage = _currentPage == onboardingPages.length - 1;
+    final compact = MediaQuery.sizeOf(context).height < 740;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -56,24 +65,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+              padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
               child: Row(
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: palette.accent,
-                      borderRadius: BorderRadius.circular(AppDesign.radiusXl),
-                    ),
-                    child: Text(
-                      '${_currentPage + 1} / ${onboardingPages.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                      ),
-                    ),
+                  Text(
+                    ProductIdentity.shortName.toUpperCase(),
+                    style: AppDesign.sectionLabel(palette.accent),
                   ),
                   const Spacer(),
                   TextButton(
@@ -82,7 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       'Skip',
                       style: TextStyle(
                         color: palette.textSecondary,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -95,15 +92,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemCount: onboardingPages.length,
                 onPageChanged: (index) => setState(() => _currentPage = index),
                 itemBuilder: (context, index) {
-                  final data = onboardingPages[index];
-                  final shortHeight =
-                      MediaQuery.sizeOf(context).height < 740;
+                  final page = onboardingPages[index];
                   return LayoutBuilder(
                     builder: (context, constraints) {
                       return SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(
                           24,
-                          shortHeight ? 16 : 28,
+                          compact ? 8 : 18,
                           24,
                           12,
                         ),
@@ -112,47 +107,77 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             minHeight: constraints.maxHeight - 12,
                           ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                height: shortHeight ? 120 : 160,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDesign.radiusLg,
+                              if (index == 0)
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: compact ? 12 : 22,
                                   ),
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: data.colors,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                      compact ? 18 : 24,
+                                    ),
+                                    child: Image.asset(
+                                      'assets/images/app_icon.png',
+                                      width: compact ? 72 : 96,
+                                      height: compact ? 72 : 96,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
-                                ),
-                                child: Icon(
-                                  data.icon,
-                                  color: Colors.white,
-                                  size: shortHeight ? 44 : 56,
-                                ),
-                              ),
-                              SizedBox(height: shortHeight ? 18 : 28),
+                                )
+                              else
+                                SizedBox(height: compact ? 8 : 20),
                               Text(
-                                data.title,
-                                style: AppDesign.displayTitle(
-                                  palette.textPrimary,
-                                ),
+                                page.kicker.toUpperCase(),
+                                style: AppDesign.sectionLabel(palette.accent),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                page.title,
+                                style: AppDesign.displayTitle(palette.textPrimary)
+                                    .copyWith(fontSize: compact ? 28 : 34),
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                data.description,
-                                style: AppDesign.subtitle(
-                                  palette.textSecondary,
-                                ),
+                                page.description,
+                                style: AppDesign.subtitle(palette.textSecondary)
+                                    .copyWith(fontSize: 15),
                               ),
-                              SizedBox(height: shortHeight ? 16 : 24),
-                              ...data.features.map(
-                                (feature) => FeatureCheckItem(
-                                  label: feature,
-                                  accentColor: data.accentColor,
+                              const SizedBox(height: 22),
+                              for (final point in page.points)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: BoxDecoration(
+                                            color: palette.accent,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          point,
+                                          style: TextStyle(
+                                            color: palette.textPrimary,
+                                            fontSize: 15,
+                                            height: 1.35,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -163,49 +188,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: Row(
                 children: [
-                  for (var i = 0; i < onboardingPages.length; i++)
-                    Expanded(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        height: 5,
-                        margin: EdgeInsets.only(
-                          right: i < onboardingPages.length - 1 ? 6 : 0,
+                  Row(
+                    children: [
+                      for (var i = 0; i < onboardingPages.length; i++)
+                        AnimatedContainer(
+                          duration: AppDesign.motionFast,
+                          margin: const EdgeInsets.only(right: 6),
+                          width: i == _currentPage ? 22 : 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: i == _currentPage
+                                ? palette.accent
+                                : palette.indicatorInactive,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: i <= _currentPage
-                              ? AppColors.primaryOrange
-                              : palette.indicatorInactive,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
+                    ],
+                  ),
+                  const Spacer(),
+                  FilledButton(
+                    onPressed: _next,
+                    child: Text(isLastPage ? 'Enter studio' : 'Continue'),
+                  ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _next,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.deepOrange,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-                    ),
-                  ),
-                  child: Text(
-                    isLastPage ? 'Start on iPhone' : 'Continue',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
               ),
             ),
           ],

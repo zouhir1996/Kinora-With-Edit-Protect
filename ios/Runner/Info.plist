@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>XRecorder - Screen Recorder</string>
+	<string>Kinora With Edit &amp; Protect</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>XRecorder</string>
+	<string>Kinora</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,13 +25,16 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>XRecorder - Screen Recorder needs Photos access to protect your clips — scan, blur sensitive info, and save safe exports.</string>
+	<string>Kinora With Edit &amp; Protect needs Photos access to save recordings and to open clips you choose to edit, review, or share.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>XRecorder - Screen Recorder saves protected exports and optional screen captures to your Photos library.</string>
+	<string>Kinora With Edit &amp; Protect saves screen recordings and edited exports to your Photos library.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>XRecorder - Screen Recorder can include microphone audio when you capture a clip to protect.</string>
+	<string>Kinora With Edit &amp; Protect uses the microphone when you record with voice. For full-device capture, turn Microphone on in Apple’s broadcast sheet.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>XRecorder - Screen Recorder does not use your camera. This description is required because media libraries used for screen recording and clip processing reference camera APIs on iOS.</string>
+	<string>Kinora With Edit &amp; Protect does not use the camera. This note appears because media libraries used for recording and export reference camera APIs on iOS.</string>
+	<!-- Keep limited-library UI under app control (Library / Review flows). -->
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- AdMob App ID (required: the Google Mobile Ads SDK crashes at init without it).
@@ -55,7 +58,7 @@
 		</dict>
 	</array>
 	<key>ReplayKitBroadcastExtensionBundleId</key>
-	<string>com.screenrecorder.protect.BroadcastExtension</string>
+	<string>com.screenrecorder.redact.BroadcastExtension</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>photos-redirect</string>

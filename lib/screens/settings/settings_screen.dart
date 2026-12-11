@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/app_config.dart';
+import '../../core/identity/product_identity.dart';
+import '../../core/platform/platform_ids.dart';
+import '../../core/privacy/privacy_audit.dart';
+import '../../services/photos_permission_service.dart';
 import '../../services/recording_preference_service.dart';
 import '../../services/replaykit_service.dart';
 import '../../theme/app_design.dart';
 import '../../theme/context_extensions.dart';
 import '../../widgets/appearance_sheet.dart';
 import '../../widgets/recording_help_dialog.dart';
-import '../../widgets/vault_screen_header.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -69,16 +72,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Privacy Policy'),
         content: const SingleChildScrollView(
-          child: Text(
-            '${AppConfig.appDisplayName} is a professional screen recorder for iPhone with optional '
-            'editing and privacy tools. Recordings stay on your device unless you share them.\n\n'
-            'Privacy review can scan for emails and phone numbers on-device and help you '
-            'cover sensitive regions before sharing. No account is required and video '
-            'content is not uploaded to our servers.\n\n'
-            'Photos access is used to save and manage clips. Microphone access is optional '
-            'when you capture with audio.\n\n'
-            'Read the full privacy policy on our website.',
-          ),
+          child: Text(ProductCopy.privacySummary),
         ),
         actions: [
           TextButton(
@@ -91,6 +85,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _openUrl(AppConfig.privacyPolicyUrl);
             },
             child: const Text('Open website'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPrivacyAudit() {
+    final partners = PrivacyAudit.advertisingPartnersWhenEnabled.join(', ');
+    final collected = PrivacyAudit.collectedWhenAdsEnabled.join(', ');
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Data & ads'),
+        content: SingleChildScrollView(
+          child: Text(
+            '${PrivacyAudit.summary.trim()}\n\n'
+            'Advertising partners when enabled: $partners.\n'
+            'Possible data categories: $collected.\n\n'
+            'Signing profile: ${PlatformIds.appBundleId}\n'
+            'Independent target ready: ${TargetPlatformIds.appBundleId}',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -139,40 +159,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final topInset = MediaQuery.paddingOf(context).top;
     final countdownLabel = switch (_countdownSeconds) {
       0 => 'Off',
       3 => '3 seconds',
       5 => '5 seconds',
       _ => '$_countdownSeconds seconds',
     };
-
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        const VaultScreenHeader(
-          title: 'Settings',
-          subtitle: 'Preferences · privacy policy · support',
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: AppDesign.accentBarCard(
-              background: palette.card,
-              accent: palette.accent,
+    return ColoredBox(
+      color: palette.background,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(20, topInset + 10, 20, 40),
+        children: [
+          Text('DESK', style: AppDesign.sectionLabel(palette.accent)),
+          const SizedBox(height: 2),
+          Text(
+            'More',
+            style: AppDesign.displayTitle(palette.textPrimary)
+                .copyWith(fontSize: 28),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Preferences, privacy, and support',
+            style: AppDesign.subtitle(palette.textSecondary),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: palette.divider),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [palette.card, palette.elevated],
+              ),
             ),
             child: Row(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: palette.accent,
-                    borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-                  ),
-                  child: const Icon(
-                    Icons.videocam_rounded,
-                    color: Colors.white,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    'assets/images/app_icon.png',
+                    width: 52,
+                    height: 52,
+                    fit: BoxFit.cover,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -186,11 +217,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: palette.textPrimary,
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
+                          height: 1.2,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'v${AppConfig.appVersion} · Pro recorder · iPhone',
+                        'v${AppConfig.appVersion} · Screen studio',
                         style: TextStyle(
                           color: palette.textSecondary,
                           fontSize: 13,
@@ -202,134 +234,313 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-        ),
-        _MenuTile(
-          icon: Icons.timer_outlined,
-          title: 'Recording countdown',
-          subtitle: countdownLabel,
-          onTap: _pickCountdown,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: Material(
-            color: palette.card,
-            borderRadius: BorderRadius.circular(AppDesign.radiusMd),
-            child: SwitchListTile.adaptive(
-              value: _privacyPrompt,
-              activeThumbColor: palette.accent,
-              title: Text(
-                'Post-recording privacy prompt',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: palette.textPrimary,
+          const SizedBox(height: 22),
+          Text('CAPTURE', style: AppDesign.sectionLabel(palette.textMuted)),
+          const SizedBox(height: 10),
+          _SettingsGroup(
+            children: [
+              _SettingsRow(
+                icon: Icons.timer_outlined,
+                title: 'Countdown',
+                value: countdownLabel,
+                onTap: _pickCountdown,
+              ),
+              _SettingsDivider(),
+              _SettingsSwitchRow(
+                icon: Icons.visibility_outlined,
+                title: 'Privacy prompt',
+                subtitle: 'Optional review after save',
+                value: _privacyPrompt,
+                onChanged: (value) async {
+                  setState(() => _privacyPrompt = value);
+                  await RecordingPreferenceService.savePostRecordPrivacyPrompt(
+                    value,
+                  );
+                },
+              ),
+              _SettingsDivider(),
+              _SettingsRow(
+                icon: Icons.dark_mode_outlined,
+                title: 'Appearance',
+                value: 'Theme',
+                onTap: () => showAppearanceSheet(context),
+              ),
+              _SettingsDivider(),
+              _SettingsRow(
+                icon: Icons.help_outline_rounded,
+                title: 'Recording guide',
+                onTap: () => showRecordingHelpDialog(
+                  context,
+                  isSimulator: _isSimulator,
                 ),
               ),
-              subtitle: Text(
-                'Optional review after save — never blocks your clips',
-                style: TextStyle(color: palette.textSecondary),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text('ACCESS', style: AppDesign.sectionLabel(palette.textMuted)),
+          const SizedBox(height: 10),
+          _SettingsGroup(
+            children: [
+              _SettingsRow(
+                icon: Icons.photo_library_outlined,
+                title: 'Photos access',
+                value: 'Required to save',
+                onTap: () async {
+                  final access = await PhotosPermissionService.ensureAccess();
+                  if (!mounted) return;
+                  if (access.hasAccess) {
+                    _showMessage(
+                      access == PhotosAccess.limited
+                          ? 'Photos access is limited. You can expand the selection in Settings.'
+                          : 'Photos access is allowed.',
+                    );
+                    if (access == PhotosAccess.limited) {
+                      await PhotosPermissionService.presentLimitedLibraryPicker();
+                    }
+                  } else {
+                    _showMessage(
+                      'Photos access is off. Open Settings to allow it.',
+                    );
+                    await PhotosPermissionService.openSystemSettings();
+                  }
+                },
               ),
-              onChanged: (value) async {
-                setState(() => _privacyPrompt = value);
-                await RecordingPreferenceService.savePostRecordPrivacyPrompt(
-                  value,
-                );
-              },
-            ),
+              _SettingsDivider(),
+              _SettingsRow(
+                icon: Icons.mic_none_rounded,
+                title: 'Microphone access',
+                value: 'For in-app voice',
+                onTap: () async {
+                  final granted =
+                      await _replayKit.requestMicrophonePermission();
+                  if (!mounted) return;
+                  _showMessage(
+                    granted
+                        ? 'Microphone access is allowed.'
+                        : 'Microphone access is off. Open Settings to allow it.',
+                  );
+                  if (!granted) {
+                    await PhotosPermissionService.openSystemSettings();
+                  }
+                },
+              ),
+            ],
           ),
-        ),
-        _MenuTile(
-          icon: Icons.dark_mode_outlined,
-          title: 'Appearance',
-          subtitle: 'Light or dark theme',
-          onTap: () => showAppearanceSheet(context),
-        ),
-        _MenuTile(
-          icon: Icons.help_outline_rounded,
-          title: 'Recording guide',
-          onTap: () =>
-              showRecordingHelpDialog(context, isSimulator: _isSimulator),
-        ),
-        _MenuTile(
-          icon: Icons.privacy_tip_outlined,
-          title: 'Privacy policy',
-          onTap: _showPrivacyPolicy,
-        ),
-        if (AppConfig.showRateApp)
-          _MenuTile(
-            icon: Icons.star_outline_rounded,
-            title: 'Rate on the App Store',
-            onTap: () => _openUrl(AppConfig.appStoreReviewUrl!),
+          const SizedBox(height: 22),
+          Text('PRIVACY', style: AppDesign.sectionLabel(palette.textMuted)),
+          const SizedBox(height: 10),
+          _SettingsGroup(
+            children: [
+              _SettingsRow(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy policy',
+                onTap: _showPrivacyPolicy,
+              ),
+              _SettingsDivider(),
+              _SettingsRow(
+                icon: Icons.verified_user_outlined,
+                title: 'Data & ads',
+                value: PrivacyAudit.tracksUsers ? 'Tracking' : 'No tracking',
+                onTap: _showPrivacyAudit,
+              ),
+            ],
           ),
-        _MenuTile(
-          icon: Icons.mail_outline_rounded,
-          title: 'Contact support',
-          subtitle: AppConfig.supportEmail,
-          onTap: () => _openUrl(AppConfig.supportEmailUrl),
-        ),
-        _MenuTile(
-          icon: Icons.language_outlined,
-          title: 'Help center',
-          onTap: () => _openUrl(AppConfig.supportUrl),
-        ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-          child: Text(
-            'Professional Screen Recorder with Smart Video Editing and Privacy Protection. Built for iPhone.',
+          const SizedBox(height: 22),
+          Text('SUPPORT', style: AppDesign.sectionLabel(palette.textMuted)),
+          const SizedBox(height: 10),
+          _SettingsGroup(
+            children: [
+              if (AppConfig.showRateApp) ...[
+                _SettingsRow(
+                  icon: Icons.star_outline_rounded,
+                  title: 'Rate on the App Store',
+                  onTap: () => _openUrl(AppConfig.appStoreReviewUrl!),
+                ),
+                _SettingsDivider(),
+              ],
+              _SettingsRow(
+                icon: Icons.mail_outline_rounded,
+                title: 'Contact support',
+                value: AppConfig.supportEmail,
+                onTap: () => _openUrl(AppConfig.supportEmailUrl),
+              ),
+              _SettingsDivider(),
+              _SettingsRow(
+                icon: Icons.language_outlined,
+                title: 'Help center',
+                onTap: () => _openUrl(AppConfig.supportUrl),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            ProductCopy.settingsFooter,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: palette.textSecondary),
+            style: TextStyle(fontSize: 12, height: 1.4, color: palette.textMuted),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.card,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.divider),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+  }
+}
+
+class _SettingsDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: 56,
+      color: context.palette.divider,
+    );
+  }
+}
+
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
     required this.icon,
     required this.title,
-    this.subtitle,
+    this.value,
     this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String? subtitle;
+  final String? value;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: palette.accentSoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 18, color: palette.accent),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+            ),
+            if (value != null) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  value!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right_rounded, color: palette.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsSwitchRow extends StatelessWidget {
+  const _SettingsSwitchRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      child: Material(
-        color: palette.card,
-        borderRadius: BorderRadius.circular(AppDesign.radiusMd),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          onTap: onTap,
-          leading: Container(
-            width: 40,
-            height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: palette.accentSoft,
-              borderRadius: BorderRadius.circular(AppDesign.radiusSm),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: palette.accent, size: 20),
+            child: Icon(icon, size: 18, color: palette.accent),
           ),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: palette.textPrimary,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
-          subtitle: subtitle != null
-              ? Text(subtitle!, style: TextStyle(color: palette.textSecondary))
-              : null,
-          trailing: Icon(Icons.chevron_right, color: palette.textSecondary),
-        ),
+          Switch.adaptive(
+            value: value,
+            activeThumbColor: palette.accent,
+            onChanged: onChanged,
+          ),
+        ],
       ),
     );
   }

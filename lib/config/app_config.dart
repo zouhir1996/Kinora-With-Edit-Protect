@@ -1,32 +1,29 @@
-/// App identity and store links (iPhone / App Store only).
+import '../core/identity/product_identity.dart';
+import '../core/platform/platform_ids.dart';
+
+/// Stable facade used across screens.
 abstract final class AppConfig {
-  static const String appDisplayName = 'XRecorder - Screen Recorder';
-  static const String appName = 'XRecorder - Screen Recorder';
-  static const String splashName = 'XRecorder - Screen Recorder';
-  static const String splashSubtitle = 'Record · Edit · Protect';
-  static const String appTagline = 'Record · Edit · Protect';
+  static const String appDisplayName = ProductIdentity.displayName;
+  static const String appName = ProductIdentity.name;
+  static const String splashName = ProductIdentity.name;
+  static const String splashSubtitle = ProductIdentity.splashSubtitle;
+  static const String appTagline = ProductIdentity.tagline;
+  static const String appStoreSubtitle = ProductIdentity.storeSubtitle;
 
-  static const String appStoreSubtitle = 'Screen Recorder';
-
-  static const String packageName = 'com.screenrecorder.protect';
+  static const String packageName = PlatformIds.appBundleId;
   static const String broadcastExtensionBundleId =
-      'com.screenrecorder.protect.BroadcastExtension';
+      PlatformIds.broadcastExtensionBundleId;
   static const String broadcastSetupUiBundleId =
-      'com.screenrecorder.protect.BroadcastUploadExtensionSetupUI';
-  static const String appGroupId = 'group.com.screenrecorder.protect.shared';
+      PlatformIds.broadcastSetupUiBundleId;
+  static const String appGroupId = PlatformIds.appGroupId;
 
-  /// Must be publicly readable (no login wall) before App Review.
-  static const String privacyPolicyUrl =
-      'https://sites.google.com/view/screen-recorder-with-redaction/home';
-
-  static const String supportUrl =
-      'https://sites.google.com/view/screen-recorder-with-redaction/home';
-
-  static const String supportEmail = 'impro19dev@gmail.com';
+  static const String privacyPolicyUrl = ProductIdentity.privacyPolicyUrl;
+  static const String supportUrl = ProductIdentity.supportUrl;
+  static const String supportEmail = ProductIdentity.supportEmail;
 
   static String get supportEmailUrl => 'mailto:$supportEmail';
 
-  static const String? appStoreId = null;
+  static const String? appStoreId = ProductIdentity.appStoreId;
 
   static bool get showRateApp => appStoreId != null && appStoreId!.isNotEmpty;
 
@@ -34,5 +31,5 @@ abstract final class AppConfig {
       ? 'https://apps.apple.com/app/id$appStoreId?action=write-review'
       : null;
 
-  static const String appVersion = '1.1.0';
+  static const String appVersion = ProductIdentity.version;
 }

@@ -3,7 +3,7 @@ import VideoToolbox
 
 /// Writes quality presets and reads encode reports from the App Group (Runner side).
 enum BroadcastQualityReader {
-  private static let appGroupId = "group.com.screenrecorder.protect.shared"
+  private static let appGroupId = "group.com.screenrecorder.redact.shared"
 
   private enum Key {
     static let preset = "replaykit_quality_preset"

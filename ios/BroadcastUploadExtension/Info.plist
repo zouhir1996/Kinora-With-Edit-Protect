@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>XRecorder - Screen Recorder saves your captured clips to Photos.</string>
+	<string>Kinora With Edit &amp; Protect needs Photos access to save captured clips to your library.</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

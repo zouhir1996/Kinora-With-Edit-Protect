@@ -12,6 +12,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.textSecondary,
     required this.textMuted,
     required this.accent,
+    required this.onAccent,
     required this.accentSoft,
     required this.peachLight,
     required this.orangeTint,
@@ -32,6 +33,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color textSecondary;
   final Color textMuted;
   final Color accent;
+  final Color onAccent;
   final Color accentSoft;
   final Color peachLight;
   final Color orangeTint;
@@ -44,7 +46,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color headerGradientStart;
   final Color headerGradientEnd;
 
-  /// Optional light appearance — still studio-aligned.
   static const light = AppPalette(
     background: AppColors.vaultBg,
     card: AppColors.vaultSurface,
@@ -52,40 +53,41 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: AppColors.textPrimary,
     textSecondary: AppColors.textSecondary,
     textMuted: AppColors.textMuted,
-    accent: AppColors.primaryOrange,
+    accent: AppColors.goldDeep,
+    onAccent: AppColors.onAccent,
     accentSoft: AppColors.peachLight,
     peachLight: AppColors.peachLight,
-    orangeTint: Color(0xFFFFF3E8),
-    indicatorInactive: Color(0xFFD0D3DC),
+    orangeTint: Color(0xFFF8F1E4),
+    indicatorInactive: Color(0xFFD9D0C3),
     logoBackground: Colors.white,
     divider: Color(0x22000000),
-    cardShadow: Color(0x14000000),
-    simulatorBannerBg: Color(0xFFFFE8D6),
-    bottomNavBackground: Color(0xFFFFFFFF),
-    headerGradientStart: AppColors.primaryOrange,
-    headerGradientEnd: AppColors.deepOrange,
+    cardShadow: Color(0x12000000),
+    simulatorBannerBg: Color(0xFFF6EBD6),
+    bottomNavBackground: Color(0xFFFFFCF7),
+    headerGradientStart: Color(0xFFFFFCF7),
+    headerGradientEnd: Color(0xFFF4EFE6),
   );
 
-  /// Primary product look — premium dark studio.
   static const dark = AppPalette(
     background: AppColors.vaultBgDark,
     card: AppColors.vaultSurfaceDark,
     elevated: AppColors.vaultElevatedDark,
     textPrimary: AppColors.textPrimaryDark,
     textSecondary: AppColors.textSecondaryDark,
-    textMuted: AppColors.textSecondaryDark,
-    accent: AppColors.primaryOrange,
-    accentSoft: Color(0xFF3D2410),
-    peachLight: Color(0xFF3D2410),
+    textMuted: Color(0xFF8E9AAB),
+    accent: AppColors.gold,
+    onAccent: AppColors.onAccent,
+    accentSoft: Color(0xFF3A3122),
+    peachLight: Color(0xFF3A3122),
     orangeTint: AppColors.orangeTint,
     indicatorInactive: AppColors.indicatorInactive,
     logoBackground: AppColors.vaultElevatedDark,
-    divider: Color(0x22FFFFFF),
+    divider: Color(0x18FFFFFF),
     cardShadow: Color(0x66000000),
-    simulatorBannerBg: Color(0xFF1F1008),
-    bottomNavBackground: Color(0xFF14161A),
-    headerGradientStart: Color(0xFF1C1E23),
-    headerGradientEnd: Color(0xFF16181D),
+    simulatorBannerBg: Color(0xFF2A2418),
+    bottomNavBackground: Color(0xFF121A2A),
+    headerGradientStart: Color(0xFF121A2A),
+    headerGradientEnd: AppColors.ink,
   );
 
   @override
@@ -97,6 +99,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? textSecondary,
     Color? textMuted,
     Color? accent,
+    Color? onAccent,
     Color? accentSoft,
     Color? peachLight,
     Color? orangeTint,
@@ -117,6 +120,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
       accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
       accentSoft: accentSoft ?? this.accentSoft,
       peachLight: peachLight ?? this.peachLight,
       orangeTint: orangeTint ?? this.orangeTint,
@@ -142,6 +146,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
       peachLight: Color.lerp(peachLight, other.peachLight, t)!,
       orangeTint: Color.lerp(orangeTint, other.orangeTint, t)!,

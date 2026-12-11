@@ -39,23 +39,10 @@ class PrivacyScreenState extends State<PrivacyScreen> {
   Future<void> reload() => _loadDashboard();
 
   Future<void> _loadDashboard() async {
-    if (!PhotosPermissionService.canBrowseLibrary) {
-      if (mounted) {
-        setState(() {
-          _needsReview = 0;
-          _protected = 0;
-          _recentClips = const [];
-          _states = {};
-          _loading = false;
-        });
-      }
-      return;
-    }
-
     setState(() => _loading = true);
     try {
-      final granted = await PhotosPermissionService.isAccessGranted();
-      if (!granted) {
+      final access = await PhotosPermissionService.ensureAccess();
+      if (!access.hasAccess) {
         if (mounted) {
           setState(() {
             _needsReview = 0;
@@ -135,8 +122,8 @@ class PrivacyScreenState extends State<PrivacyScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: VaultScreenHeader(
-              title: 'Privacy Shield',
-              subtitle: 'OCR · covers · Privacy Score · safe export',
+              title: 'Review',
+              subtitle: 'On-device scan, covers, and a safer export',
               trailing: [
                 if (canPop)
                   VaultIconAction(

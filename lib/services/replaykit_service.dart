@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../core/platform/native_channels.dart';
 import '../models/broadcast_audio_debug_report.dart';
 import '../models/recording_preset.dart';
 import '../models/recording_quality_report.dart';
@@ -28,7 +29,7 @@ class BroadcastInfo {
 }
 
 class ReplayKitService {
-  static const MethodChannel _channel = MethodChannel('azrecorder/replaykit');
+  static const MethodChannel _channel = NativeChannels.replayKit;
 
   Future<bool> isAvailable() async {
     if (!Platform.isIOS) return false;
@@ -216,6 +217,20 @@ class ReplayKitService {
       });
     } on MissingPluginException {
       // No-op fallback.
+    }
+  }
+
+  /// Prompts for microphone access when needed (in-app capture with mic on).
+  Future<bool> requestMicrophonePermission() async {
+    if (!Platform.isIOS) return false;
+    try {
+      final granted =
+          await _channel.invokeMethod<bool>('requestMicrophonePermission');
+      return granted ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 

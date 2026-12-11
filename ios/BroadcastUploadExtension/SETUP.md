@@ -1,26 +1,29 @@
-# BroadcastUploadExtension setup (Recora With Edit And Redaction)
+# BroadcastUploadExtension setup (Kinora)
 
-## Apple Developer identifiers (existing — do not invent new ones)
+## Active identifiers (signed today)
 
 | Target | Bundle ID |
 |--------|-----------|
-| App (Runner) | `com.screenrecorder.protect` |
-| Broadcast Upload | `com.screenrecorder.protect.BroadcastExtension` |
-| Setup UI | `com.screenrecorder.protect.BroadcastUploadExtensionSetupUI` |
-| App Group | `group.com.screenrecorder.protect.shared` |
+| App (Runner) | `com.screenrecorder.redact` |
+| Broadcast Upload | `com.screenrecorder.redact.BroadcastExtension` |
+| Setup UI | `com.screenrecorder.redact.BroadcastUploadExtensionSetupUI` |
+| App Group | `group.com.screenrecorder.redact.shared` |
 
-> Note: All targets share the App Group `group.com.screenrecorder.protect.shared`
-> (Debug and Release). Enable this App Group on each App ID in Apple Developer /
-> provisioning before archiving.
+Independent Target IDs are prepared in `docs/independent_app_identifiers.md`
+and `ios/Config/Kinora.Target.xcconfig`. Do not switch until new App IDs and
+profiles exist.
 
-## App Groups on each App ID
+## App Group
 
-Each of the three App IDs must include App Groups with
-`group.com.screenrecorder.protect.shared` checked (already present in
-current Team Provisioning Profiles).
+`group.com.screenrecorder.redact.shared` must be enabled on all three targets
+(already present in the entitlements).
 
-## Notes
+## Channels
 
-- Local Xcode target/folder names (`BroadcastUploadExtension`, etc.) are unchanged; only Bundle IDs / App Group strings must match Apple Developer.
-- Flutter ↔ native channel: `azrecorder/replaykit`
-- ReplayKit picker key: `ReplayKitBroadcastExtensionBundleId` in `Runner/Info.plist`
+- Flutter ↔ native ReplayKit: `azrecorder/replaykit` (`PlatformIds.replayKitChannel`)
+- Photos launcher: `azrecorder/photos`
+
+## Physical device
+
+Full-device capture requires a physical iPhone. Simulator builds may fail to
+link ML Kit’s device-only binaries.

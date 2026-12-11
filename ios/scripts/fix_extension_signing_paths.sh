@@ -19,143 +19,143 @@ text = path.read_text()
 
 replacements = [
     (
-        "com.screenrecorder.protect.com.screenrecorder.protect.BroadcastExtension",
-        "com.screenrecorder.protect.BroadcastExtension",
+        "com.screenrecorder.redact.com.screenrecorder.redact.BroadcastExtension",
+        "com.screenrecorder.redact.BroadcastExtension",
     ),
     (
-        "com.screenrecorder.protect.com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
-        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
+        "com.screenrecorder.redact.com.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
+        "com.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
     ),
     (
-        "com.screenrecorder.protect.com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
-        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI",
+        "com.screenrecorder.redact.com.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
+        "com.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
     ),
     (
-        "PRODUCT_BUNDLE_IDENTIFIER = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
-        "PRODUCT_BUNDLE_IDENTIFIER = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "PRODUCT_BUNDLE_IDENTIFIER = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "PRODUCT_BUNDLE_IDENTIFIER = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "com.screenrecorder.protect.BroadcastExtension/com.screenrecorder.protect.BroadcastExtensionDebug.entitlements",
+        "com.screenrecorder.redact.BroadcastExtension/com.screenrecorder.redact.BroadcastExtensionDebug.entitlements",
         "BroadcastUploadExtension/BroadcastUploadExtensionDebug.entitlements",
     ),
     (
-        "com.screenrecorder.protect.BroadcastExtension/com.screenrecorder.protect.BroadcastExtension.entitlements",
+        "com.screenrecorder.redact.BroadcastExtension/com.screenrecorder.redact.BroadcastExtension.entitlements",
         "BroadcastUploadExtension/BroadcastUploadExtension.entitlements",
     ),
     (
-        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.entitlements",
+        "com.screenrecorder.redact.BroadcastUploadExtensionSetupUI/com.screenrecorder.redact.BroadcastUploadExtensionSetupUI.entitlements",
         "BroadcastUploadExtensionSetupUI/BroadcastUploadExtensionSetupUI.entitlements",
     ),
     (
-        "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.entitlements",
+        "com.screenrecorder.redact.BroadcastUploadExtensionSetupUI/com.screenrecorder.redact.BroadcastUploadExtensionSetupUI.entitlements",
         "BroadcastUploadExtensionSetupUI/BroadcastUploadExtensionSetupUI.entitlements",
     ),
     (
-        "INFOPLIST_FILE = com.screenrecorder.protect.BroadcastExtension/Info.plist",
+        "INFOPLIST_FILE = com.screenrecorder.redact.BroadcastExtension/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtension/Info.plist",
     ),
     (
-        "INFOPLIST_FILE = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/Info.plist",
+        "INFOPLIST_FILE = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtensionSetupUI/Info.plist",
     ),
     (
-        "INFOPLIST_FILE = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI/Info.plist",
+        "INFOPLIST_FILE = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtensionSetupUI/Info.plist",
     ),
     (
-        "path = com.screenrecorder.protect.BroadcastExtension;",
+        "path = com.screenrecorder.redact.BroadcastExtension;",
         "path = BroadcastUploadExtension;",
     ),
     (
-        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "path = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "path = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "path = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "path = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "path = com.screenrecorder.protect.BroadcastExtension.appex",
+        "path = com.screenrecorder.redact.BroadcastExtension.appex",
         "path = BroadcastUploadExtension.appex",
     ),
     (
-        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
+        "path = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
         "path = BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "path = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
+        "path = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
         "path = BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "name = com.screenrecorder.protect.BroadcastExtension;",
+        "name = com.screenrecorder.redact.BroadcastExtension;",
         "name = BroadcastUploadExtension;",
     ),
     (
-        "productName = com.screenrecorder.protect.BroadcastExtension;",
+        "productName = com.screenrecorder.redact.BroadcastExtension;",
         "productName = BroadcastUploadExtension;",
     ),
     (
-        "remoteInfo = com.screenrecorder.protect.BroadcastExtension;",
+        "remoteInfo = com.screenrecorder.redact.BroadcastExtension;",
         "remoteInfo = BroadcastUploadExtension;",
     ),
     (
-        "name = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "name = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "name = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "name = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "name = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "name = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "productName = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "productName = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "productName = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "productName = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "productName = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "productName = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "remoteInfo = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "remoteInfo = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "remoteInfo = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "remoteInfo = com.screenrecorder.protect.BroadcastUploadExtensionSetupUI;",
+        "remoteInfo = com.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
         "remoteInfo = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        'PBXNativeTarget "com.screenrecorder.protect.BroadcastExtension"',
+        'PBXNativeTarget "com.screenrecorder.redact.BroadcastExtension"',
         'PBXNativeTarget "BroadcastUploadExtension"',
     ),
     (
-        'PBXNativeTarget "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI"',
+        'PBXNativeTarget "com.screenrecorder.redact.BroadcastUploadExtensionSetupUI"',
         'PBXNativeTarget "BroadcastUploadExtensionSetupUI"',
     ),
     (
-        'PBXNativeTarget "com.screenrecorder.protect.BroadcastUploadExtensionSetupUI"',
+        'PBXNativeTarget "com.screenrecorder.redact.BroadcastUploadExtensionSetupUI"',
         'PBXNativeTarget "BroadcastUploadExtensionSetupUI"',
     ),
     (
-        "/* com.screenrecorder.protect.BroadcastExtension.appex",
+        "/* com.screenrecorder.redact.BroadcastExtension.appex",
         "/* BroadcastUploadExtension.appex",
     ),
     (
-        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
+        "/* com.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
         "/* BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI.appex",
+        "/* com.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
         "/* BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "/* com.screenrecorder.protect.BroadcastExtension */",
+        "/* com.screenrecorder.redact.BroadcastExtension */",
         "/* BroadcastUploadExtension */",
     ),
     (
-        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI */",
+        "/* com.screenrecorder.redact.BroadcastUploadExtensionSetupUI */",
         "/* BroadcastUploadExtensionSetupUI */",
     ),
     (
-        "/* com.screenrecorder.protect.BroadcastUploadExtensionSetupUI */",
+        "/* com.screenrecorder.redact.BroadcastUploadExtensionSetupUI */",
         "/* BroadcastUploadExtensionSetupUI */",
     ),
 ]
@@ -169,7 +169,7 @@ PY
 
 INFO_PLIST="ios/Runner/Info.plist"
 if [[ -f "$INFO_PLIST" ]]; then
-  /usr/libexec/PlistBuddy -c "Set :ReplayKitBroadcastExtensionBundleId com.screenrecorder.protect.BroadcastExtension" "$INFO_PLIST" 2>/dev/null \
-    || /usr/libexec/PlistBuddy -c "Add :ReplayKitBroadcastExtensionBundleId string com.screenrecorder.protect.BroadcastExtension" "$INFO_PLIST"
+  /usr/libexec/PlistBuddy -c "Set :ReplayKitBroadcastExtensionBundleId com.screenrecorder.redact.BroadcastExtension" "$INFO_PLIST" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :ReplayKitBroadcastExtensionBundleId string com.screenrecorder.redact.BroadcastExtension" "$INFO_PLIST"
   echo "Set ReplayKitBroadcastExtensionBundleId in $INFO_PLIST"
 fi

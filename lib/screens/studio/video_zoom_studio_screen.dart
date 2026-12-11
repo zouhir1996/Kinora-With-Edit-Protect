@@ -700,7 +700,7 @@ class _VideoZoomStudioScreenState extends State<VideoZoomStudioScreen> {
                 label: Text(q.label),
                 selectedColor: palette.accent,
                 labelStyle: TextStyle(
-                  color: selected ? Colors.white : palette.textPrimary,
+                  color: selected ? palette.onAccent : palette.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
                 onSelected:

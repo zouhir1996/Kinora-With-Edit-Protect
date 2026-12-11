@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 import 'package:multiads/multiads.dart';
 
 import '../controllers/recording_status_controller.dart';
-import '../util/global.dart';
 
 /// Single entry point for every ad in the app: App Open, Interstitial and
 /// Rewarded. Built on the local `multiads` package and driven by the remote
@@ -34,7 +33,7 @@ class AdService {
 
   /// Remote ads configuration (same file the multiads package expects).
   static const String _configUrl =
-      'https://drive.google.com/uc?export=download&id=16cx_dE5IEj05WfzIenbtrHUf5hWTAgUu';
+      'https://drive.google.com/uc?export=download&id=1PusT79fI_cMUjF7dODxrSwC132E_3e8z';
 
   static const Duration _configTimeout = Duration(seconds: 5);
   static const Duration _sdkInitTimeout = Duration(seconds: 8);
@@ -103,8 +102,6 @@ class AdService {
       await ads.openAdsInstance.loadAppOpenAd();
 
       _ads = ads;
-      gAds = ads;
-      gAdsReady = true;
 
       // Interstitial + rewarded preload in the background, after App Open.
       unawaited(_preloadFullScreenAds(ads));

@@ -1,68 +1,70 @@
-import 'package:flutter/material.dart';
-
-import '../../config/app_config.dart';
-import '../../theme/app_colors.dart';
+import '../../core/identity/product_identity.dart';
 
 class OnboardingPageData {
   const OnboardingPageData({
+    required this.kicker,
     required this.title,
     required this.description,
-    required this.features,
-    required this.icon,
-    required this.colors,
-    required this.accentColor,
+    required this.points,
   });
 
+  final String kicker;
   final String title;
   final String description;
-  final List<String> features;
-  final IconData icon;
-  final List<Color> colors;
-  final Color accentColor;
+  final List<String> points;
 }
 
 const onboardingPages = [
   OnboardingPageData(
-    title: 'Professional screen recording',
+    kicker: 'Welcome',
+    title: 'A screen studio, not another record button',
     description:
-        '${AppConfig.appDisplayName} captures your iPhone screen with real '
-        'quality presets — High, Standard, and Efficient — applied in the '
-        'recording pipeline.',
-    features: [
-      'Reliable ReplayKit broadcast capture',
-      'Real bitrate & resolution profiles',
-      'Countdown before Apple’s recorder',
+        '${ProductIdentity.name} captures your iPhone, then gives you a place '
+        'to finish the clip: trim, merge, annotate, zoom, or cover sensitive text.',
+    points: [
+      'Full-device capture through Apple’s broadcast control',
+      'Real quality profiles applied in the recorder',
+      'Clips saved to Photos on this iPhone',
     ],
-    icon: Icons.fiber_manual_record,
-    colors: [Color(0xFFFCB650), Color(0xFFD70F02)],
-    accentColor: AppColors.primaryOrange,
   ),
   OnboardingPageData(
-    title: 'Video Studio after you record',
+    kicker: 'Capture',
+    title: 'You start it. The system stops it.',
     description:
-        'Trim, merge, annotate, guided zoom, and social export presets are '
-        'ready in Video Studio — then use optional privacy review before you share.',
-    features: [
-      'Trim, merge, annotate & guided zoom',
-      'Social export aspect presets',
-      'Clip library & session summary',
+        'A countdown leads into Apple’s broadcast menu. ${ProductIdentity.name} '
+        'cannot silently start or stop a full-device recording. Tap the live REC '
+        'banner to flag moments. Stop from the status bar or Control Center, '
+        'then come back to import.',
+    points: [
+      'High, Standard, and Efficient profiles',
+      'Tap REC to stamp capture markers',
+      'In-app capture only records ${ProductIdentity.name} itself',
     ],
-    icon: Icons.movie_filter_outlined,
-    colors: [Color(0xFFFFB86B), Color(0xFFFC7603)],
-    accentColor: AppColors.primaryOrangeLight,
   ),
   OnboardingPageData(
-    title: 'Privacy when you need it',
+    kicker: 'Library',
+    title: 'Keep a working set',
     description:
-        'Scan for emails and phone numbers, cover sensitive spots, and export a '
-        'safer copy — powerful, but never mandatory to access your recordings.',
-    features: [
-      'Privacy Score & OCR scan',
-      'Cover regions & safe export',
-      'Share with an optional check',
+        'Pin the recordings you are finishing and add a short note. Pins stay '
+        'on this iPhone. They do not change the file in Photos.',
+    points: [
+      'Pinned clips float to the top of Library',
+      'Notes are local and private to this device',
+      'Search, sort, play, share, or delete as before',
     ],
-    icon: Icons.security_rounded,
-    colors: [Color(0xFFFFD0A8), Color(0xFFC41E02)],
-    accentColor: AppColors.splashOrange,
+  ),
+  OnboardingPageData(
+    kicker: 'Before you share',
+    title: 'Edit freely. Review only if you want.',
+    description:
+        'Studio exports a new video to Photos. Privacy review can look for '
+        'emails and phone numbers on-device. It is optional and never locks '
+        'your recordings. Advertisements may appear when enabled, but not '
+        'during an active recording.',
+    points: [
+      'Trim, merge, annotate, guided zoom',
+      'Optional cover-and-export privacy pass',
+      'No account and no upload of your videos',
+    ],
   ),
 ];

@@ -13,12 +13,20 @@ abstract final class AppTheme {
   static ThemeData _build(Brightness brightness, AppPalette palette) {
     final isDark = brightness == Brightness.dark;
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primaryOrange,
+      seedColor: palette.accent,
       brightness: brightness,
       primary: palette.accent,
-      secondary: AppColors.deepOrange,
-      tertiary: AppColors.softOrange,
+      onPrimary: palette.onAccent,
+      secondary: AppColors.goldDeep,
+      tertiary: AppColors.linkBlue,
       surface: palette.card,
+    );
+
+    final buttonShape = const StadiumBorder();
+    const buttonText = TextStyle(
+      fontWeight: FontWeight.w700,
+      fontSize: 15,
+      letterSpacing: 0.1,
     );
 
     return ThemeData(
@@ -27,6 +35,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: palette.background,
       colorScheme: colorScheme,
       extensions: [palette],
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -35,7 +44,8 @@ abstract final class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontSize: 18,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
           color: palette.textPrimary,
         ),
         systemOverlayStyle: isDark
@@ -69,34 +79,28 @@ abstract final class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: palette.accent,
-          foregroundColor: Colors.white,
+          foregroundColor: palette.onAccent,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-          ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          shape: buttonShape,
+          textStyle: buttonText,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: palette.accent,
-          foregroundColor: Colors.white,
+          foregroundColor: palette.onAccent,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-          ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          shape: buttonShape,
+          textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: palette.accent,
-          side: BorderSide(color: palette.accent.withValues(alpha: 0.45)),
+          side: BorderSide(color: palette.accent.withValues(alpha: 0.55)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-          ),
+          shape: buttonShape,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -104,13 +108,14 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         selectedColor: palette.accent,
+        backgroundColor: palette.elevated,
         labelStyle: TextStyle(color: palette.textPrimary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-        ),
+        secondaryLabelStyle: TextStyle(color: palette.onAccent),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: palette.divider),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? palette.elevated : AppColors.deepOrange,
+        backgroundColor: isDark ? palette.elevated : AppColors.ink,
         contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -125,18 +130,16 @@ abstract final class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 11,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            color: selected ? palette.accent : palette.textSecondary,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? palette.onAccent : palette.textSecondary,
           );
         }),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.primaryOrange,
-        foregroundColor: Colors.white,
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-        ),
+        backgroundColor: palette.accent,
+        foregroundColor: palette.onAccent,
+        elevation: 2,
+        shape: const StadiumBorder(),
       ),
     );
   }

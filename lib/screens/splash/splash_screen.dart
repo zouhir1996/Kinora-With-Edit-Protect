@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/app_config.dart';
+import '../../core/storage/preference_keys.dart';
 import '../../services/ad_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_design.dart';
 import '../home/main_shell.dart';
 import '../onboarding/onboarding_screen.dart';
 
@@ -17,23 +19,22 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const _onboardingKey = 'shrec_onboarding_complete';
-  late final AnimationController _pulse;
+  late final AnimationController _enter;
 
   @override
   void initState() {
     super.initState();
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-    _pulse = AnimationController(
+    _enter = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _navigateNext();
   }
 
   @override
   void dispose() {
-    _pulse.dispose();
+    _enter.dispose();
     super.dispose();
   }
 
@@ -42,7 +43,9 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     final prefs = await SharedPreferences.getInstance();
-    final onboardingComplete = prefs.getBool(_onboardingKey) ?? false;
+    await PreferenceKeys.migrateIfNeeded(prefs);
+    final onboardingComplete =
+        prefs.getBool(PreferenceKeys.introComplete) ?? false;
 
     if (!mounted) return;
 
@@ -55,92 +58,83 @@ class _SplashScreenState extends State<SplashScreen>
     }
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => onboardingComplete
+      PageRouteBuilder<void>(
+        transitionDuration: AppDesign.motionMedium,
+        pageBuilder: (_, _, _) => onboardingComplete
             ? const MainShell()
             : OnboardingScreen(onComplete: () async {
-                await prefs.setBool(_onboardingKey, true);
+                await prefs.setBool(PreferenceKeys.introComplete, true);
               }),
+        transitionsBuilder: (_, animation, _, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final fade = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
+    final rise = Tween<Offset>(
+      begin: const Offset(0, 0.06),
+      end: Offset.zero,
+    ).animate(fade);
+
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
+      backgroundColor: AppColors.ink,
+      body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.primaryOrange,
-              AppColors.deepOrange,
-              AppColors.splashOrange,
-            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF18263A), AppColors.ink],
           ),
         ),
         child: Center(
           child: FadeTransition(
-            opacity: Tween<double>(begin: 0.85, end: 1).animate(_pulse),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 104,
-                  height: 104,
-                  decoration: BoxDecoration(
+            opacity: fade,
+            child: SlideTransition(
+              position: rise,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ClipRRect(
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.35),
-                      width: 3,
+                    child: Image.asset(
+                      'assets/images/app_icon.png',
+                      width: 108,
+                      height: 108,
+                      fit: BoxFit.cover,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.18),
-                        blurRadius: 22,
-                        offset: const Offset(0, 10),
+                  ),
+                  const SizedBox(height: 28),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 28),
+                    child: Text(
+                      AppConfig.splashName,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textPrimaryDark,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.6,
+                        height: 1.15,
                       ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    'assets/images/app_icon.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    AppConfig.splashName,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                      height: 1.12,
                     ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    AppConfig.splashSubtitle,
+                  const SizedBox(height: 8),
+                  Text(
+                    AppConfig.appTagline,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.gold.withValues(alpha: 0.92),
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: 0.1,
+                      letterSpacing: 0.2,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -31,7 +31,7 @@ class _VideoInfoPickerScreenState extends State<VideoInfoPickerScreen> {
   Future<void> _loadVideos() async {
     setState(() => _loading = true);
     try {
-      final hasPermission = await _library.hasPermission();
+      final hasPermission = await _library.requestPermission();
       if (!hasPermission) {
         if (!mounted) return;
         setState(() {
@@ -92,9 +92,10 @@ class _VideoInfoPickerScreenState extends State<VideoInfoPickerScreen> {
               child: CircularProgressIndicator(color: AppColors.primaryOrange),
             )
           : _permissionDenied
-          ? const PhotosPermissionView(
+          ? PhotosPermissionView(
               message:
                   'Allow Photos access to choose a recording and view its details.',
+              onAccessChanged: _loadVideos,
             )
           : _videos.isEmpty
           ? _EmptyPickerView(onRefresh: _loadVideos)

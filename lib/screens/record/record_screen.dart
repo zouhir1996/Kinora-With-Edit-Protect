@@ -7,19 +7,21 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../config/app_config.dart';
 import '../../config/build_features.dart';
 import '../../controllers/recording_status_controller.dart';
+import '../../core/library/session_shelf.dart';
+import '../../features/capture/domain/capture_markers.dart';
+import '../../features/capture/working_set_card.dart';
+import '../../services/video_library_service.dart';
 import '../../models/broadcast_audio_debug_report.dart';
 import '../../models/recording_preset.dart';
 import '../../services/ad_service.dart';
 import '../../services/recording_preference_service.dart';
 import '../../services/recording_service.dart';
 import '../../services/replaykit_service.dart';
+import '../../shared/widgets/studio_masthead.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_design.dart';
-import '../../theme/app_palette.dart';
 import '../../theme/context_extensions.dart';
 import '../../widgets/appearance_sheet.dart';
-import '../../widgets/premium_ui.dart';
-import '../../widgets/vault_screen_header.dart';
 import '../../widgets/broadcast_stop_help_dialog.dart';
 import '../../widgets/recording_countdown_overlay.dart';
 import '../../widgets/recording_help_dialog.dart';
@@ -67,6 +69,7 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
   bool _inAppMicEnabled = true;
   bool _hevcAvailable = false;
   bool _startingBroadcast = false;
+  int _pinnedCount = 0;
 
   bool get _showBroadcastDebugTools => BuildFeatures.showBroadcastAudioDebugTools;
 
@@ -101,6 +104,7 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     final hevc = Platform.isIOS
         ? await _replayKitService.isHEVCEncodeAvailable()
         : false;
+    final shelf = await SessionShelfStore.instance.load();
     if (!mounted) return;
     setState(() {
       _preset = preset;
@@ -108,6 +112,7 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
       _privacyPromptEnabled = privacyPrompt;
       _inAppMicEnabled = mic;
       _hevcAvailable = hevc;
+      _pinnedCount = shelf.count;
     });
     await _replayKitService.setBroadcastQualityPreset(
       preset,
@@ -141,7 +146,14 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     if (oldWidget.isTabActive == widget.isTabActive) return;
     if (widget.isTabActive) {
       unawaited(_syncBroadcastStatus());
+      unawaited(_refreshShelfCount());
     }
+  }
+
+  Future<void> _refreshShelfCount() async {
+    final shelf = await SessionShelfStore.instance.load();
+    if (!mounted) return;
+    setState(() => _pinnedCount = shelf.count);
   }
 
   Future<void> _applyBroadcastAudioModeToNative() async {
@@ -236,8 +248,23 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     });
     _publishGlobalRecordingStatus();
     if (result.success) {
+      await _attachCaptureMarkers();
       widget.onRecordingSaved?.call();
     }
+  }
+
+  Future<void> _attachCaptureMarkers() async {
+    final library = VideoLibraryService();
+    await CaptureMarkerStore.instance.attachToNewestClip(
+      loadIds: () async {
+        if (!await library.hasPermission()) return const [];
+        final videos = await library.loadVideos(size: 12);
+        return [
+          for (final video in videos)
+            (id: video.id, createdAt: video.createDateTime),
+        ];
+      },
+    );
   }
 
   Future<void> _importPendingRecordingOnResume() async {
@@ -250,6 +277,7 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     final imported = await _replayKitService.importPendingBroadcastRecording();
     if (!mounted) return;
     if (imported) {
+      await _attachCaptureMarkers();
       widget.onRecordingSaved?.call();
       await _replayKitService.setBroadcastStatus('idle');
       if (mounted) {
@@ -404,6 +432,7 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     if (!mounted) return;
 
     if (imported) {
+      await _attachCaptureMarkers();
       widget.onRecordingSaved?.call();
       await _replayKitService.consumeVideosRefreshFlag();
       await _replayKitService.setBroadcastStatus('idle');
@@ -417,7 +446,9 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     if (!mounted) return;
     if (imported) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Clip saved to Photos. Check the Clips tab.')),
+        const SnackBar(
+          content: Text('Clip saved to Photos. Open Library to review markers.'),
+        ),
       );
     }
   }
@@ -736,51 +767,62 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     }
   }
 
+  VoidCallback? get _primaryCaptureAction {
+    if (_isSimulator || _startingBroadcast) return null;
+    if (_broadcastActive || (_isRecording && !_appOnlyRecording)) {
+      return _showBroadcastStopHelp;
+    }
+    if (_appOnlyRecording) {
+      return () => unawaited(_toggleRecording());
+    }
+    return () => unawaited(_startFullDeviceRecording());
+  }
+
+  String get _primaryCaptureLabel {
+    if (_broadcastActive || (_isRecording && !_appOnlyRecording)) {
+      return 'How to stop';
+    }
+    if (_appOnlyRecording) return 'Stop in-app';
+    if (_startingBroadcast) return 'Opening…';
+    return 'Start capture';
+  }
+
+  String get _presetDetail {
+    final hevcNote = _preset.preferHEVC && _hevcAvailable
+        ? ' · HEVC on this device'
+        : _preset.preferHEVC
+            ? ' · HEVC unavailable — H.264 fallback'
+            : '';
+    return _preset.subtitle + hevcNote;
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final isActive = _isRecording || _broadcastActive;
-    final media = MediaQuery.of(context);
-    final keyboardInset = media.viewInsets.bottom;
+    final topInset = MediaQuery.paddingOf(context).top;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return SafeArea(
-      top: false,
-      bottom: false,
+    return ColoredBox(
+      color: palette.background,
       child: Column(
         children: [
-          VaultScreenHeader(
-            title: 'Record',
-            subtitle: 'Professional screen capture · real quality presets',
-            trailing: [
-              VaultIconAction(
-                icon: Icons.palette_outlined,
-                tooltip: 'Appearance',
-                onPressed: () => showAppearanceSheet(context),
-              ),
-              const SizedBox(width: 6),
-              VaultIconAction(
-                icon: Icons.help_outline,
-                tooltip: 'Help',
-                onPressed: _showRecordingHelp,
-              ),
-            ],
+          _CaptureTopBar(
+            topInset: topInset,
+            onAppearance: () => showAppearanceSheet(context),
+            onHelp: _showRecordingHelp,
           ),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                // Scale the capture ring to available height so short phones
-                // (e.g. iPhone SE) do not force a Column overflow.
-                final ringSize = (constraints.maxHeight * 0.32)
-                    .clamp(128.0, 220.0)
-                    .toDouble();
-                final ringGap = (constraints.maxHeight * 0.02)
-                    .clamp(8.0, 20.0)
+                final stageHeight = (constraints.maxHeight * 0.42)
+                    .clamp(210.0, 320.0)
                     .toDouble();
 
                 return SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.only(bottom: keyboardInset),
+                  padding: EdgeInsets.only(bottom: 12 + keyboardInset),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight,
@@ -789,134 +831,78 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (_isSimulator)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: palette.simulatorBannerBg,
-                                borderRadius:
-                                    BorderRadius.circular(AppDesign.radiusSm),
-                                border: Border.all(
-                                  color:
-                                      palette.accent.withValues(alpha: 0.3),
-                                ),
-                              ),
-                              child: Text(
-                                'Simulator detected — use a physical iPhone to record.',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: palette.textPrimary,
-                                ),
-                              ),
-                            ),
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
+                            child: _SimulatorNotice(),
                           ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'QUALITY',
-                                style: AppDesign.sectionLabel(palette.accent),
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: RecordingPreset.values.map((preset) {
-                                  final selected = _preset == preset;
-                                  return FilterChip(
-                                    selected: selected,
-                                    showCheckmark: false,
-                                    avatar: Icon(
-                                      preset.icon,
-                                      size: 16,
-                                      color: selected
-                                          ? Colors.white
-                                          : palette.accent,
-                                    ),
-                                    label: Text(preset.label),
-                                    selectedColor: palette.accent,
-                                    backgroundColor: palette.elevated,
-                                    labelStyle: TextStyle(
-                                      color: selected
-                                          ? Colors.white
-                                          : palette.textPrimary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    onSelected: isActive
-                                        ? null
-                                        : (_) =>
-                                            unawaited(_selectPreset(preset)),
-                                  );
-                                }).toList(),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _preset.subtitle +
-                                    (_preset.preferHEVC && _hevcAvailable
-                                        ? ' · HEVC supported on this device'
-                                        : _preset.preferHEVC
-                                            ? ' · HEVC unavailable — H.264 fallback'
-                                            : ''),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: palette.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: ringGap),
-                        Center(
-                          child: _CaptureStatusRing(
-                            size: ringSize,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _CaptureStage(
+                            height: stageHeight,
                             isActive: isActive,
                             isRecording: _isRecording,
-                            statusText: _statusText,
                             broadcastActive: _broadcastActive,
+                            statusText: _statusText,
                             elapsedLabel:
                                 isActive ? _formatElapsed(_elapsed) : null,
+                            primaryLabel: _primaryCaptureLabel,
+                            onPrimary: _primaryCaptureAction,
                           ),
                         ),
-                        SizedBox(height: ringGap),
+                        const SizedBox(height: 16),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              if (widget.onOpenStudio != null)
-                                QuickActionChip(
-                                  icon: Icons.auto_fix_high,
-                                  label: 'Studio',
-                                  onTap: widget.onOpenStudio!,
-                                ),
-                              if (widget.onOpenPrivacy != null)
-                                QuickActionChip(
-                                  icon: Icons.shield_rounded,
-                                  label: 'Privacy Shield',
-                                  onTap: widget.onOpenPrivacy!,
-                                ),
-                              if (widget.onOpenLibrary != null)
-                                QuickActionChip(
-                                  icon: Icons.collections_bookmark_outlined,
-                                  label: 'Recent Clips',
-                                  onTap: widget.onOpenLibrary!,
-                                ),
-                              QuickActionChip(
-                                icon: Icons.timer_outlined,
-                                label: _countdownSeconds == 0
-                                    ? 'Countdown Off'
-                                    : 'Countdown ${_countdownSeconds}s',
-                                onTap: () => unawaited(_cycleCountdown()),
-                              ),
-                            ],
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _ProfileConsole(
+                            preset: _preset,
+                            detail: _presetDetail,
+                            enabled: !isActive,
+                            onSelect: (preset) =>
+                                unawaited(_selectPreset(preset)),
                           ),
                         ),
-                        if (Platform.isIOS && _broadcastActive)
+                        const SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _SessionToolsRow(
+                            countdownSeconds: _countdownSeconds,
+                            inAppMicEnabled: _inAppMicEnabled,
+                            micEnabled: !isActive,
+                            countdownEnabled: !isActive,
+                            onCycleCountdown: () =>
+                                unawaited(_cycleCountdown()),
+                            onMicChanged: (value) async {
+                              if (value) {
+                                final messenger =
+                                    ScaffoldMessenger.of(context);
+                                final granted = await _replayKitService
+                                    .requestMicrophonePermission();
+                                if (!mounted) return;
+                                if (!granted) {
+                                  messenger.showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Microphone access is off. Enable it in Settings to record voice in-app.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                              }
+                              setState(() => _inAppMicEnabled = value);
+                              await RecordingPreferenceService
+                                  .saveInAppMicEnabled(value);
+                              await _replayKitService
+                                  .setInAppMicrophoneEnabled(value);
+                            },
+                            showInApp: _replayKitAvailable,
+                            inAppEnabled:
+                                !_broadcastActive && !_appOnlyRecording,
+                            onInApp: () =>
+                                unawaited(_startAppOnlyRecording()),
+                          ),
+                        ),
+                        if (Platform.isIOS && _broadcastActive) ...[
+                          const SizedBox(height: 12),
                           Padding(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 20),
@@ -924,8 +910,10 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
                               onHowToStop: _showBroadcastStopHelp,
                             ),
                           ),
+                        ],
                         if (_showBroadcastDebugTools &&
                             _replayKitAvailable) ...[
+                          const SizedBox(height: 12),
                           Padding(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 20),
@@ -939,12 +927,37 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
                         ],
-                        // Push controls to the bottom when there is spare height;
-                        // on short screens the scroll view grows past minHeight.
-                        SizedBox(height: ringGap),
-                        _buildRecordingControls(palette),
+                        const SizedBox(height: 14),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _DestinationRail(
+                            onStudio: widget.onOpenStudio,
+                            onReview: widget.onOpenPrivacy,
+                            onLibrary: widget.onOpenLibrary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        WorkingSetCard(
+                          count: _pinnedCount,
+                          onOpen: widget.onOpenLibrary,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+                          child: Text(
+                            _broadcastActive
+                                ? 'Capture continues outside the app. Stop from the status bar or Control Center.'
+                                : _appOnlyRecording
+                                    ? 'In-app mode only records this app and ends when you leave.'
+                                    : 'Full-device capture uses Apple’s broadcast control. Tap the stage to begin.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.35,
+                              color: palette.textMuted,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -956,123 +969,53 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
       ),
     );
   }
+}
 
-  Widget _buildRecordingControls(AppPalette palette) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-      decoration: BoxDecoration(
-        color: palette.card,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppDesign.radiusLg),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: palette.cardShadow,
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+class _CaptureTopBar extends StatelessWidget {
+  const _CaptureTopBar({
+    required this.topInset,
+    required this.onAppearance,
+    required this.onHelp,
+  });
+
+  final double topInset;
+  final VoidCallback onAppearance;
+  final VoidCallback onHelp;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, topInset + 10, 12, 8),
+      child: Row(
         children: [
-          Text(
-            _statusText,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _broadcastActive
-                ? 'Continues outside the app · Stop via status bar / Control Center'
-                : _appOnlyRecording
-                    ? 'In-app only — leaves the app ends this capture'
-                    : 'Full-device broadcast continues after you leave · Countdown: ${_countdownSeconds == 0 ? 'Off' : '${_countdownSeconds}s'}',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: palette.textSecondary),
-          ),
-          const SizedBox(height: 10),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(
-              'In-app microphone',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: palette.textPrimary,
-              ),
-            ),
-            subtitle: Text(
-              'Applies to in-app capture only — not Apple’s broadcast sheet',
-              style: TextStyle(fontSize: 11, color: palette.textSecondary),
-            ),
-            value: _inAppMicEnabled,
-            activeThumbColor: palette.accent,
-            onChanged: (_broadcastActive || _appOnlyRecording)
-                ? null
-                : (value) async {
-                    setState(() => _inAppMicEnabled = value);
-                    await RecordingPreferenceService.saveInAppMicEnabled(
-                      value,
-                    );
-                    await _replayKitService.setInAppMicrophoneEnabled(value);
-                  },
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _isSimulator || _startingBroadcast
-                  ? null
-                  : () {
-                      if (_broadcastActive ||
-                          (_isRecording && !_appOnlyRecording)) {
-                        _showBroadcastStopHelp();
-                      } else if (_appOnlyRecording) {
-                        unawaited(_toggleRecording());
-                      } else {
-                        unawaited(_startFullDeviceRecording());
-                      }
-                    },
-              icon: Icon(
-                (_broadcastActive || _isRecording)
-                    ? Icons.stop_rounded
-                    : Icons.fiber_manual_record,
-              ),
-              label: Text(
-                (_broadcastActive || (_isRecording && !_appOnlyRecording))
-                    ? 'How to stop'
-                    : _appOnlyRecording
-                        ? 'Stop in-app recording'
-                        : 'Start Recording',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_replayKitAvailable)
-                _DockIcon(
-                  icon: Icons.smartphone_rounded,
-                  label: 'In-app',
-                  enabled: !_broadcastActive && !_appOnlyRecording,
-                  onTap: (_broadcastActive || _appOnlyRecording)
-                      ? null
-                      : () => unawaited(_startAppOnlyRecording()),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'SESSION',
+                  style: AppDesign.sectionLabel(palette.accent),
                 ),
-              const SizedBox(width: 28),
-              _DockIcon(
-                icon: Icons.lightbulb_outline,
-                label: 'Tips',
-                onTap: _showRecordingHelp,
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  'Capture',
+                  style: AppDesign.displayTitle(palette.textPrimary)
+                      .copyWith(fontSize: 28),
+                ),
+              ],
+            ),
+          ),
+          StudioIconButton(
+            icon: Icons.palette_outlined,
+            tooltip: 'Appearance',
+            onPressed: onAppearance,
+          ),
+          const SizedBox(width: 6),
+          StudioIconButton(
+            icon: Icons.help_outline,
+            tooltip: 'Help',
+            onPressed: onHelp,
           ),
         ],
       ),
@@ -1080,146 +1023,316 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
   }
 }
 
-class _CaptureStatusRing extends StatefulWidget {
-  const _CaptureStatusRing({
-    required this.isActive,
-    required this.isRecording,
-    required this.statusText,
-    required this.broadcastActive,
-    this.elapsedLabel,
-    this.size = 220,
-  });
-
-  final bool isActive;
-  final bool isRecording;
-  final String statusText;
-  final bool broadcastActive;
-  final String? elapsedLabel;
-  final double size;
+class _SimulatorNotice extends StatelessWidget {
+  const _SimulatorNotice();
 
   @override
-  State<_CaptureStatusRing> createState() => _CaptureStatusRingState();
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: palette.simulatorBannerBg,
+        borderRadius: BorderRadius.circular(AppDesign.radiusSm),
+        border: Border.all(color: palette.accent.withValues(alpha: 0.3)),
+      ),
+      child: Text(
+        'Simulator detected — use a physical iPhone to record.',
+        style: TextStyle(fontSize: 13, color: palette.textPrimary),
+      ),
+    );
+  }
 }
 
-class _CaptureStatusRingState extends State<_CaptureStatusRing>
+class _CaptureStage extends StatefulWidget {
+  const _CaptureStage({
+    required this.height,
+    required this.isActive,
+    required this.isRecording,
+    required this.broadcastActive,
+    required this.statusText,
+    required this.primaryLabel,
+    required this.onPrimary,
+    this.elapsedLabel,
+  });
+
+  final double height;
+  final bool isActive;
+  final bool isRecording;
+  final bool broadcastActive;
+  final String statusText;
+  final String primaryLabel;
+  final VoidCallback? onPrimary;
+  final String? elapsedLabel;
+
+  @override
+  State<_CaptureStage> createState() => _CaptureStageState();
+}
+
+class _CaptureStageState extends State<_CaptureStage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _iconPulse;
+  late final AnimationController _pulse;
 
   @override
   void initState() {
     super.initState();
-    _iconPulse = AnimationController(
+    _pulse = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 1100),
     );
-    _syncIconPulse();
+    _sync();
   }
 
   @override
-  void didUpdateWidget(covariant _CaptureStatusRing oldWidget) {
+  void didUpdateWidget(covariant _CaptureStage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isActive != widget.isActive) {
-      _syncIconPulse();
-    }
+    if (oldWidget.isActive != widget.isActive) _sync();
   }
 
-  void _syncIconPulse() {
+  void _sync() {
     if (widget.isActive) {
-      _iconPulse.repeat(reverse: true);
+      _pulse.repeat(reverse: true);
     } else {
-      _iconPulse.stop();
-      _iconPulse.value = 1;
+      _pulse.stop();
+      _pulse.value = 1;
     }
   }
 
   @override
   void dispose() {
-    _iconPulse.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final ringColor =
-        widget.isActive ? AppColors.greenAccent : palette.accent;
-    final iconColor =
-        widget.isActive ? AppColors.greenAccent : palette.accent;
-    final size = widget.size;
-    final innerSize = size * (200 / 220);
-    final iconSize = (size * 0.22).clamp(32.0, 48.0);
-    final labelSize = widget.isActive
-        ? (size * 0.127).clamp(20.0, 28.0)
-        : (size * 0.1).clamp(16.0, 22.0);
+    final live = widget.isActive;
+    final accent = live ? AppColors.recordRed : palette.accent;
 
-    return SizedBox(
-      width: size,
-      height: size,
+    return AnimatedContainer(
+      duration: AppDesign.motionMedium,
+      height: widget.height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: palette.divider),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: live
+              ? [
+                  const Color(0xFF2A1218),
+                  palette.card,
+                  const Color(0xFF141820),
+                ]
+              : [
+                  palette.card,
+                  palette.elevated,
+                  palette.background,
+                ],
+        ),
+      ),
       child: Stack(
-        alignment: Alignment.center,
         children: [
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: ringColor.withValues(alpha: widget.isActive ? 0.55 : 0.2),
-                width: 3,
+          Positioned(
+            right: -40,
+            top: -30,
+            child: IgnorePointer(
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accent.withValues(alpha: live ? 0.18 : 0.08),
+                ),
               ),
             ),
           ),
-          if (widget.isActive)
-            Container(
-              width: innerSize,
-              height: innerSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: ringColor.withValues(alpha: 0.08),
-              ),
+          Positioned(
+            left: 18,
+            top: 16,
+            child: _StageBadge(
+              label: live
+                  ? (widget.broadcastActive ? 'BROADCAST' : 'IN-APP')
+                  : 'READY',
+              color: accent,
             ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FadeTransition(
-                opacity: Tween<double>(begin: 0.35, end: 1).animate(_iconPulse),
-                child: Icon(
-                  widget.broadcastActive
-                      ? Icons.videocam_rounded
-                      : widget.isRecording
-                          ? Icons.videocam_rounded
-                          : Icons.videocam_outlined,
-                  size: iconSize,
-                  color: iconColor,
+          ),
+          if (live && widget.elapsedLabel != null)
+            Positioned(
+              right: 18,
+              top: 16,
+              child: Text(
+                widget.elapsedLabel!,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: palette.textPrimary,
                 ),
               ),
-              SizedBox(height: (size * 0.055).clamp(6.0, 12.0)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: size * 0.11),
-                child: Text(
-                  widget.isActive
-                      ? (widget.elapsedLabel ?? '00:00')
-                      : 'CAPTURE',
+            ),
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FadeTransition(
+                  opacity: Tween<double>(begin: 0.55, end: 1).animate(_pulse),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: widget.onPrimary,
+                      customBorder: const CircleBorder(),
+                      child: Ink(
+                        width: 118,
+                        height: 118,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accent.withValues(alpha: 0.14),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.85),
+                            width: 3,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.22),
+                              blurRadius: 28,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          live
+                              ? Icons.stop_rounded
+                              : Icons.fiber_manual_record_rounded,
+                          size: live ? 42 : 48,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  widget.primaryLabel,
                   style: TextStyle(
-                    fontSize: labelSize,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: widget.isActive ? 1 : 2,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
                     color: palette.textPrimary,
                   ),
                 ),
-              ),
-              SizedBox(height: (size * 0.027).clamp(4.0, 6.0)),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: size * 0.88),
-                child: _BroadcastStatusChip(
-                  statusText: widget.isActive
-                      ? 'Recording…'
-                      : widget.statusText,
-                  isRecording: widget.isActive,
+                const SizedBox(height: 4),
+                Text(
+                  live ? 'Recording…' : _compactStatus(widget.statusText),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: palette.textSecondary,
+                  ),
                 ),
-              ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _compactStatus(String raw) {
+    switch (raw) {
+      case 'Ready to record':
+        return 'Tap to open Apple’s broadcast control';
+      case 'Use physical iPhone':
+        return 'Needs a physical iPhone';
+      case 'Confirm broadcast in Apple’s picker':
+        return 'Confirm in Apple’s picker';
+      default:
+        return raw;
+    }
+  }
+}
+
+class _StageBadge extends StatelessWidget {
+  const _StageBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.1,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileConsole extends StatelessWidget {
+  const _ProfileConsole({
+    required this.preset,
+    required this.detail,
+    required this.enabled,
+    required this.onSelect,
+  });
+
+  final RecordingPreset preset;
+  final String detail;
+  final bool enabled;
+  final ValueChanged<RecordingPreset> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: AppDesign.premiumCard(
+        background: palette.card,
+        border: palette.divider,
+        shadow: palette.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('ENCODE PROFILE', style: AppDesign.sectionLabel(palette.textMuted)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (final value in RecordingPreset.values) ...[
+                if (value != RecordingPreset.values.first)
+                  const SizedBox(width: 8),
+                Expanded(
+                  child: _ProfileTile(
+                    preset: value,
+                    selected: preset == value,
+                    enabled: enabled,
+                    onTap: () => onSelect(value),
+                  ),
+                ),
+              ],
             ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            detail,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: palette.textSecondary,
+            ),
           ),
         ],
       ),
@@ -1227,188 +1340,252 @@ class _CaptureStatusRingState extends State<_CaptureStatusRing>
   }
 }
 
-class _DockIcon extends StatelessWidget {
-  const _DockIcon({
-    required this.icon,
-    required this.label,
-    this.onTap,
-    this.enabled = true,
+class _ProfileTile extends StatelessWidget {
+  const _ProfileTile({
+    required this.preset,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
   });
 
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
+  final RecordingPreset preset;
+  final bool selected;
   final bool enabled;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     return Opacity(
-      opacity: enabled ? 1 : 0.4,
-      child: Column(
-        children: [
-          IconButton.filledTonal(
-            onPressed: enabled ? onTap : null,
-            icon: Icon(icon),
-            style: IconButton.styleFrom(
-              backgroundColor: palette.elevated,
-              foregroundColor: palette.accent,
+      opacity: enabled ? 1 : 0.55,
+      child: Material(
+        color: selected ? palette.accent : palette.elevated,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            child: Column(
+              children: [
+                Icon(
+                  preset.icon,
+                  size: 18,
+                  color: selected ? palette.onAccent : palette.accent,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  preset.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? palette.onAccent : palette.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
-          Text(
-            label,
-            style: TextStyle(fontSize: 10, color: palette.textSecondary),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _BroadcastStatusChip extends StatefulWidget {
-  const _BroadcastStatusChip({
-    required this.statusText,
-    required this.isRecording,
+class _SessionToolsRow extends StatelessWidget {
+  const _SessionToolsRow({
+    required this.countdownSeconds,
+    required this.inAppMicEnabled,
+    required this.micEnabled,
+    required this.countdownEnabled,
+    required this.onCycleCountdown,
+    required this.onMicChanged,
+    required this.showInApp,
+    required this.inAppEnabled,
+    required this.onInApp,
   });
 
-  final String statusText;
-  final bool isRecording;
-
-  @override
-  State<_BroadcastStatusChip> createState() => _BroadcastStatusChipState();
-}
-
-class _BroadcastStatusChipState extends State<_BroadcastStatusChip>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulseScale;
-  late final Animation<double> _glowOpacity;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-    _pulseScale = Tween<double>(begin: 1.0, end: 1.35).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-    _glowOpacity = Tween<double>(begin: 0.10, end: 0.22).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-    _syncPulse();
-  }
-
-  @override
-  void didUpdateWidget(covariant _BroadcastStatusChip oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncPulse();
-  }
-
-  void _syncPulse() {
-    if (widget.isRecording || widget.statusText == 'Recording...') {
-      _pulseController.repeat(reverse: true);
-    } else {
-      _pulseController.stop();
-      _pulseController.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
+  final int countdownSeconds;
+  final bool inAppMicEnabled;
+  final bool micEnabled;
+  final bool countdownEnabled;
+  final VoidCallback onCycleCountdown;
+  final ValueChanged<bool> onMicChanged;
+  final bool showInApp;
+  final bool inAppEnabled;
+  final VoidCallback onInApp;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    Color dotColor = Colors.grey;
-
-    if (widget.statusText == 'Broadcast paused') {
-      dotColor = AppColors.primaryOrangeLight;
-    } else if (widget.isRecording || widget.statusText == 'Recording...') {
-      dotColor = Colors.green;
-    } else if (widget.statusText ==
-        'Select ${AppConfig.appDisplayName} in Broadcast Picker') {
-      dotColor = AppColors.primaryOrange;
-    }
-
-    return AnimatedBuilder(
-      animation: _pulseController,
-      builder: (context, child) {
-        final isActive = widget.isRecording || widget.statusText == 'Recording...';
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: palette.card,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: dotColor.withValues(alpha: 0.5)),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: dotColor.withValues(alpha: _glowOpacity.value),
-                      blurRadius: 10,
-                      spreadRadius: 1.5,
-                    ),
-                  ]
-                : null,
+    return Row(
+      children: [
+        Expanded(
+          child: _ToolCard(
+            icon: Icons.timer_outlined,
+            label: countdownSeconds == 0
+                ? 'Countdown off'
+                : '${countdownSeconds}s countdown',
+            onTap: countdownEnabled ? onCycleCountdown : null,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                alignment: Alignment.center,
-                child: ScaleTransition(
-                  scale: _pulseScale,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  _compactStatusLabel(widget.statusText),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _ToolCard(
+            icon: inAppMicEnabled ? Icons.mic_rounded : Icons.mic_off_rounded,
+            label: inAppMicEnabled ? 'In-app mic on' : 'In-app mic off',
+            trailing: Switch.adaptive(
+              value: inAppMicEnabled,
+              activeThumbColor: palette.accent,
+              onChanged: micEnabled ? onMicChanged : null,
+            ),
           ),
-        );
-      },
+        ),
+        if (showInApp) ...[
+          const SizedBox(width: 8),
+          _ToolCard(
+            icon: Icons.smartphone_rounded,
+            label: 'In-app',
+            compact: true,
+            onTap: inAppEnabled ? onInApp : null,
+          ),
+        ],
+      ],
     );
   }
+}
 
-  /// Prefer short chip copy so the ring label fits on SE-sized layouts.
-  String _compactStatusLabel(String raw) {
-    switch (raw) {
-      case 'Ready to record':
-        return 'Ready';
-      case 'Use physical iPhone':
-        return 'Use iPhone';
-      case 'Confirm broadcast in Apple’s picker':
-        return 'Confirm picker';
-      case 'Select ${AppConfig.appDisplayName} in Broadcast Picker':
-        return 'Select app';
-      case 'Recording in-app only…':
-        return 'Recording…';
-      default:
-        return raw;
-    }
+class _ToolCard extends StatelessWidget {
+  const _ToolCard({
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.trailing,
+    this.compact = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final child = Container(
+      constraints: BoxConstraints(minHeight: compact ? 74 : 64),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 10 : 12,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: palette.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.divider),
+      ),
+      child: compact
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: palette.accent),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Icon(icon, size: 18, color: palette.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+    );
+
+    if (onTap == null && trailing != null) return child;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _DestinationRail extends StatelessWidget {
+  const _DestinationRail({
+    this.onStudio,
+    this.onReview,
+    this.onLibrary,
+  });
+
+  final VoidCallback? onStudio;
+  final VoidCallback? onReview;
+  final VoidCallback? onLibrary;
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = <({IconData icon, String label, VoidCallback? onTap})>[
+      if (onStudio != null)
+        (icon: Icons.movie_filter_outlined, label: 'Studio', onTap: onStudio),
+      if (onReview != null)
+        (
+          icon: Icons.visibility_off_outlined,
+          label: 'Review',
+          onTap: onReview
+        ),
+      if (onLibrary != null)
+        (icon: Icons.grid_view_rounded, label: 'Library', onTap: onLibrary),
+    ];
+    if (destinations.isEmpty) return const SizedBox.shrink();
+
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: palette.elevated.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.divider),
+      ),
+      child: Row(
+        children: [
+          for (final item in destinations)
+            Expanded(
+              child: TextButton.icon(
+                onPressed: item.onTap,
+                icon: Icon(item.icon, size: 18),
+                label: Text(item.label),
+                style: TextButton.styleFrom(
+                  foregroundColor: palette.textPrimary,
+                  textStyle: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

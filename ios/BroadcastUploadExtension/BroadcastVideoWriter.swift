@@ -12,7 +12,7 @@ import VideoToolbox
 final class BroadcastVideoWriter {
   private let debug = BroadcastAudioDebugReporter.shared
   private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
-  private let writerQueue = DispatchQueue(label: "com.azrecorder.broadcast.writer")
+  private let writerQueue = DispatchQueue(label: "com.screenrecorder.redact.broadcast.writer")
 
   private var assetWriter: AVAssetWriter?
   private var videoInput: AVAssetWriterInput?
@@ -110,7 +110,7 @@ final class BroadcastVideoWriter {
         completion(
           .failure(
             NSError(
-              domain: "SH Shield",
+              domain: "Kinora",
               code: 4,
               userInfo: [NSLocalizedDescriptionKey: "No video was written (writer not configured)."]
             )
@@ -124,7 +124,7 @@ final class BroadcastVideoWriter {
         completion(
           .failure(
             writer.error ?? NSError(
-              domain: "SH Shield",
+              domain: "Kinora",
               code: 8,
               userInfo: [NSLocalizedDescriptionKey: "Recorder failed during capture."]
             )
@@ -155,7 +155,7 @@ final class BroadcastVideoWriter {
         completion(
           .failure(
             NSError(
-              domain: "SH Shield",
+              domain: "Kinora",
               code: 5,
               userInfo: [NSLocalizedDescriptionKey: "No video frames were captured."]
             )
@@ -177,7 +177,7 @@ final class BroadcastVideoWriter {
 
       writer.finishWriting { [weak self] in
         guard let self else {
-          completion(.failure(NSError(domain: "SH Shield", code: 7, userInfo: nil)))
+          completion(.failure(NSError(domain: "Kinora", code: 7, userInfo: nil)))
           return
         }
         self.debug.finalizeReport(writer: writer, outputURL: url)
@@ -188,7 +188,7 @@ final class BroadcastVideoWriter {
           completion(
             .failure(
               writer.error ?? NSError(
-                domain: "SH Shield",
+                domain: "Kinora",
                 code: 6,
                 userInfo: [NSLocalizedDescriptionKey: "Failed to finalize MP4 file."]
               )
@@ -276,14 +276,14 @@ final class BroadcastVideoWriter {
   private func configureVideo(with sampleBuffer: CMSampleBuffer) throws {
     guard let outputURL else {
       throw NSError(
-        domain: "SH Shield",
+        domain: "Kinora",
         code: 1,
         userInfo: [NSLocalizedDescriptionKey: "Output URL was not prepared."]
       )
     }
     guard let formatDescription = CMSampleBufferGetFormatDescription(sampleBuffer) else {
       throw NSError(
-        domain: "SH Shield",
+        domain: "Kinora",
         code: 2,
         userInfo: [NSLocalizedDescriptionKey: "Missing video format description."]
       )
@@ -347,7 +347,7 @@ final class BroadcastVideoWriter {
         fallbackIn.expectsMediaDataInRealTime = true
         guard writer.canAdd(fallbackIn) else {
           throw writer.error ?? NSError(
-            domain: "SH Shield",
+            domain: "Kinora",
             code: 3,
             userInfo: [NSLocalizedDescriptionKey: "Cannot add video input to writer."]
           )
@@ -370,7 +370,7 @@ final class BroadcastVideoWriter {
         return
       }
       throw writer.error ?? NSError(
-        domain: "SH Shield",
+        domain: "Kinora",
         code: 3,
         userInfo: [NSLocalizedDescriptionKey: "Cannot add video input to writer."]
       )
@@ -398,7 +398,7 @@ final class BroadcastVideoWriter {
 
   private static func canEncodeHEVC(width: Int, height: Int) -> Bool {
     let probeURL = FileManager.default.temporaryDirectory
-      .appendingPathComponent("shrec_hevc_probe_\(UUID().uuidString).mp4")
+      .appendingPathComponent("kinora_hevc_probe_\(UUID().uuidString).mp4")
     defer { try? FileManager.default.removeItem(at: probeURL) }
     guard let writer = try? AVAssetWriter(outputURL: probeURL, fileType: .mp4) else {
       return false

@@ -2,6 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
+import '../../core/library/session_shelf.dart';
+import '../../features/capture/domain/capture_markers.dart';
+import '../../features/library/domain/library_filters.dart';
 import '../../models/privacy_video_state.dart';
 import '../../services/ad_service.dart';
 import '../../services/photos_launcher_service.dart';
@@ -12,6 +15,7 @@ import '../../services/video_share_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_design.dart';
 import '../../theme/context_extensions.dart';
+import '../../widgets/photos_permission_view.dart';
 import '../../widgets/privacy_status_badge.dart';
 import '../../widgets/vault_screen_header.dart';
 import '../privacy/privacy_studio_screen.dart';
@@ -40,6 +44,10 @@ class VideosScreenState extends State<VideosScreen> {
   Map<String, PrivacyVideoState> _privacyStates = {};
   String _searchQuery = '';
   VideoSortMode _sortMode = VideoSortMode.newest;
+  ShelfSnapshot _shelf = ShelfSnapshot.empty;
+  bool _workingSetOnly = false;
+  ClipDurationBucket _durationBucket = ClipDurationBucket.any;
+  Map<String, List<CaptureMarker>> _markersById = {};
 
   @override
   void initState() {
@@ -72,10 +80,17 @@ class VideosScreenState extends State<VideosScreen> {
       final entities = await _library.loadVideos();
       if (!mounted) return;
       final states = await _privacyStorage.loadMany(entities.map((e) => e.id));
+      final shelf = await SessionShelfStore.instance.load();
+      final markerBundles = await CaptureMarkerStore.instance.loadAll();
       if (!mounted) return;
       setState(() {
         _permissionDenied = false;
         _allVideos = entities;
+        _shelf = shelf;
+        _markersById = {
+          for (final entry in markerBundles.entries)
+            entry.key: entry.value.markers,
+        };
         _videos = _applyFilters(entities);
         _privacyStates = states;
         _loading = false;
@@ -93,8 +108,19 @@ class VideosScreenState extends State<VideosScreen> {
   }
 
   List<AssetEntity> _applyFilters(List<AssetEntity> source) {
-    final filtered = _library.filterByQuery(source, _searchQuery);
-    return _library.sortVideos(filtered, _sortMode);
+    final queried = _library.filterByQuery(source, _searchQuery);
+    final byDuration = LibraryFilters.byDurationBucket(
+      items: queried,
+      durationSecondsOf: (video) => video.duration,
+      bucket: _durationBucket,
+    );
+    final sorted = _library.sortVideos(byDuration, _sortMode);
+    return ShelfOrdering.apply(
+      items: sorted,
+      idOf: (video) => video.id,
+      pins: _shelf.pins,
+      pinnedOnly: _workingSetOnly,
+    );
   }
 
   void _applyLocalFilters() {
@@ -236,10 +262,39 @@ class VideosScreenState extends State<VideosScreen> {
     await _loadVideos(requestPermission: false);
   }
 
+  Future<void> _openDurationFilter() async {
+    final selected = await showModalBottomSheet<ClipDurationBucket>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final bucket in ClipDurationBucket.values)
+              ListTile(
+                title: Text(LibraryFilters.label(bucket)),
+                trailing: _durationBucket == bucket
+                    ? Icon(Icons.check, color: context.palette.accent)
+                    : null,
+                onTap: () => Navigator.pop(context, bucket),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (selected == null) return;
+    setState(() {
+      _durationBucket = selected;
+      _videos = _applyFilters(_allVideos);
+    });
+  }
+
   Future<void> _openVideo(AssetEntity video) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => VideoPlayerScreen(video: video),
+        builder: (_) => VideoPlayerScreen(
+          video: video,
+          markers: _markersById[video.id] ?? const [],
+        ),
       ),
     );
     await _loadVideos();
@@ -289,6 +344,13 @@ class VideosScreenState extends State<VideosScreen> {
     final deleted = await _library.deleteVideo(video);
     if (!mounted) return;
     if (deleted) {
+      final shelf = await SessionShelfStore.instance.forget(video.id);
+      await CaptureMarkerStore.instance.forget(video.id);
+      if (!mounted) return;
+      setState(() {
+        _shelf = shelf;
+        _markersById = Map.of(_markersById)..remove(video.id);
+      });
       _removeVideoLocally(video);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Recording deleted.')),
@@ -303,6 +365,55 @@ class VideosScreenState extends State<VideosScreen> {
   Future<void> _deleteVideoWithConfirmation(AssetEntity video) async {
     if (!await _confirmDelete(video) || !mounted) return;
     await _deleteVideo(video);
+  }
+
+  Future<void> _togglePin(AssetEntity video) async {
+    final next = await SessionShelfStore.instance.setPinned(
+      video.id,
+      !_shelf.isPinned(video.id),
+    );
+    if (!mounted) return;
+    setState(() {
+      _shelf = next;
+      _videos = _applyFilters(_allVideos);
+    });
+  }
+
+  Future<void> _editNote(AssetEntity video) async {
+    final controller = TextEditingController(text: _shelf.noteFor(video.id) ?? '');
+    try {
+      final result = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Session note'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: SessionShelfStore.maxNoteLength,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              hintText: 'What is this recording for?',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+      if (result == null || !mounted) return;
+      final next = await SessionShelfStore.instance.setNote(video.id, result);
+      if (!mounted) return;
+      setState(() => _shelf = next);
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _openInPhotos(AssetEntity video) async {
@@ -336,10 +447,10 @@ class VideosScreenState extends State<VideosScreen> {
     return Column(
       children: [
         VaultScreenHeader(
-          title: 'Clips',
+          title: 'Library',
           subtitle: _videos.isEmpty
-              ? 'Your recordings · Edit · Annotate · Zoom · Privacy'
-              : '${_videos.length} clip${_videos.length == 1 ? '' : 's'} · Tap for Studio & Privacy',
+              ? 'Recordings in Photos · pin a working set'
+              : '${_videos.length} clip${_videos.length == 1 ? '' : 's'} · pinned items stay on top',
           trailing: [
             VaultIconAction(
               icon: Icons.merge_type_rounded,
@@ -355,6 +466,12 @@ class VideosScreenState extends State<VideosScreen> {
                 }
                 _openMergeStudio();
               },
+            ),
+            const SizedBox(width: 6),
+            VaultIconAction(
+              icon: Icons.timelapse_outlined,
+              tooltip: 'Length',
+              onPressed: _openDurationFilter,
             ),
             const SizedBox(width: 6),
             VaultIconAction(
@@ -376,6 +493,48 @@ class VideosScreenState extends State<VideosScreen> {
             ),
           ],
         ),
+        if (!_neverLoaded && !_permissionDenied)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilterChip(
+                  label: Text(
+                    _workingSetOnly
+                        ? 'Working set (${_shelf.count})'
+                        : 'All recordings',
+                  ),
+                  labelStyle: TextStyle(
+                    color: _workingSetOnly
+                        ? palette.onAccent
+                        : palette.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  selected: _workingSetOnly,
+                  showCheckmark: false,
+                  onSelected: (selected) {
+                    setState(() {
+                      _workingSetOnly = selected;
+                      _videos = _applyFilters(_allVideos);
+                    });
+                  },
+                ),
+                if (_durationBucket != ClipDurationBucket.any)
+                  InputChip(
+                    label: Text(LibraryFilters.label(_durationBucket)),
+                    deleteIcon: const Icon(Icons.close, size: 16),
+                    onDeleted: () {
+                      setState(() {
+                        _durationBucket = ClipDurationBucket.any;
+                        _videos = _applyFilters(_allVideos);
+                      });
+                    },
+                  ),
+              ],
+            ),
+          ),
         if (_searchQuery.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -397,7 +556,10 @@ class VideosScreenState extends State<VideosScreen> {
               : _loading
               ? const _VideosLoadingView()
               : _permissionDenied
-              ? _PermissionDeniedView(onOpenSettings: PhotoManager.openSetting)
+              ? PhotosPermissionView(
+                  onAccessChanged: () =>
+                      _loadVideos(requestPermission: true),
+                )
               : _videos.isEmpty
               ? _EmptyView(
                   onRefresh: () => _loadVideos(requestPermission: true),
@@ -413,7 +575,7 @@ class VideosScreenState extends State<VideosScreen> {
                       crossAxisCount: 2,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      childAspectRatio: 0.72,
+                      childAspectRatio: 0.64,
                     ),
                     itemCount: _videos.length,
                     itemBuilder: (context, index) {
@@ -424,6 +586,9 @@ class VideosScreenState extends State<VideosScreen> {
                         video: video,
                         durationText: _formatDuration(video.duration),
                         privacyState: state,
+                        pinned: _shelf.isPinned(video.id),
+                        note: _shelf.noteFor(video.id),
+                        markerCount: _markersById[video.id]?.length ?? 0,
                         onTap: () => _showClipActions(video, state),
                       );
                     },
@@ -453,7 +618,43 @@ class VideosScreenState extends State<VideosScreen> {
                   ListTile(
                     leading: const Icon(Icons.play_circle_outline),
                     title: Text(video.title ?? 'Recording'),
-                    subtitle: PrivacyStatusBadge(state: state),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PrivacyStatusBadge(state: state),
+                        if (_shelf.noteFor(video.id) != null) ...[
+                          const SizedBox(height: 4),
+                          Text(_shelf.noteFor(video.id)!),
+                        ],
+                      ],
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(
+                      _shelf.isPinned(video.id)
+                          ? Icons.push_pin_rounded
+                          : Icons.push_pin_outlined,
+                      color: palette.accent,
+                    ),
+                    title: Text(
+                      _shelf.isPinned(video.id)
+                          ? 'Remove from working set'
+                          : 'Pin to working set',
+                    ),
+                    subtitle: const Text('Local only · does not change Photos'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _togglePin(video);
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.notes_rounded, color: palette.accent),
+                    title: const Text('Session note'),
+                    subtitle: const Text('A short reminder stored on this iPhone'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _editNote(video);
+                    },
                   ),
                   ListTile(
                     leading: Icon(Icons.cut_rounded, color: palette.accent),
@@ -555,12 +756,18 @@ class _ClipGridTile extends StatelessWidget {
     required this.durationText,
     required this.privacyState,
     required this.onTap,
+    required this.pinned,
+    required this.markerCount,
+    this.note,
   });
 
   final AssetEntity video;
   final String durationText;
   final PrivacyVideoState privacyState;
   final VoidCallback onTap;
+  final bool pinned;
+  final int markerCount;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -580,9 +787,58 @@ class _ClipGridTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _VideoThumbnail(
-                  video: video,
-                  durationText: durationText,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _VideoThumbnail(
+                      video: video,
+                      durationText: durationText,
+                    ),
+                    if (pinned)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: palette.accent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              Icons.push_pin_rounded,
+                              size: 14,
+                              color: palette.onAccent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (markerCount > 0)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
+                            child: Text(
+                              '$markerCount flags',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Padding(
@@ -609,6 +865,18 @@ class _ClipGridTile extends StatelessWidget {
                         color: palette.textSecondary,
                       ),
                     ),
+                    if (note != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        note!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: palette.accent,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     PrivacyStatusBadge(state: privacyState, compact: true),
                   ],
@@ -647,49 +915,6 @@ class _ClipsIdleView extends StatelessWidget {
             'Import from Photos or capture a clip, then pull down to refresh.',
             textAlign: TextAlign.center,
             style: TextStyle(color: palette.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PermissionDeniedView extends StatelessWidget {
-  const _PermissionDeniedView({required this.onOpenSettings});
-
-  final VoidCallback onOpenSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.photo_library_outlined, size: 64, color: palette.textSecondary),
-          const SizedBox(height: 16),
-          Text(
-            'Photos access required',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Allow Photos access to view your clips.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: palette.textSecondary),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: onOpenSettings,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryOrange,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Open Settings'),
           ),
         ],
       ),

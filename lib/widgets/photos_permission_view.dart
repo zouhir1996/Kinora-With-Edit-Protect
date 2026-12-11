@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:photo_manager/photo_manager.dart';
 
+import '../core/identity/product_identity.dart';
+import '../services/photos_permission_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/context_extensions.dart';
 
@@ -8,12 +9,31 @@ class PhotosPermissionView extends StatelessWidget {
   const PhotosPermissionView({
     super.key,
     this.title = 'Photos access required',
-    this.message =
-        'Allow Photos access to view and inspect your clips.',
+    this.message = _defaultMessage,
+    this.onAccessChanged,
   });
+
+  static const String _defaultMessage =
+      'Allow Photos access so ${ProductIdentity.displayName} can save '
+      'recordings and open clips you choose to edit or share.';
 
   final String title;
   final String message;
+  final VoidCallback? onAccessChanged;
+
+  Future<void> _request(BuildContext context) async {
+    final access = await PhotosPermissionService.ensureAccess();
+    if (!context.mounted) return;
+    if (access.hasAccess) {
+      onAccessChanged?.call();
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Photos access is still off. You can enable it in Settings.'),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,16 +69,14 @@ class PhotosPermissionView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: PhotoManager.openSetting,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryOrange,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
+            FilledButton(
+              onPressed: () => _request(context),
+              child: const Text('Allow Photos access'),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: PhotosPermissionService.openSystemSettings,
+              style: TextButton.styleFrom(foregroundColor: AppColors.gold),
               child: const Text('Open Settings'),
             ),
           ],

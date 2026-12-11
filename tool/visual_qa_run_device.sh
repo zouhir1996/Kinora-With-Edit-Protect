@@ -2,7 +2,7 @@
 set -euo pipefail
 UDID="${1:?udid}"
 LABEL="${2:?label}"
-BUNDLE="${3:-com.screenrecorder.protect}"
+BUNDLE="${3:-com.screenrecorder.redact}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 OUT="docs/visual_qa_screenshots/${LABEL}"

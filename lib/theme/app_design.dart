@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Layout tokens for the premium studio UI.
+/// Layout and type tokens for Kinora.
 abstract final class AppDesign {
-  static const double radiusXs = 6;
-  static const double radiusSm = 10;
-  static const double radiusMd = 14;
-  static const double radiusLg = 18;
-  static const double radiusXl = 22;
+  static const double radiusXs = 8;
+  static const double radiusSm = 14;
+  static const double radiusMd = 22;
+  static const double radiusLg = 28;
+  static const double radiusXl = 36;
 
   static const double spaceXs = 4;
   static const double spaceSm = 8;
@@ -17,27 +17,30 @@ abstract final class AppDesign {
   static const EdgeInsets screenPadding =
       EdgeInsets.symmetric(horizontal: 20);
 
-  static const double bottomNavHeight = 68;
+  static const double bottomNavHeight = 72;
   static const double fabSize = 48;
+
+  static const Duration motionFast = Duration(milliseconds: 180);
+  static const Duration motionMedium = Duration(milliseconds: 320);
 
   static TextStyle sectionLabel(Color color) => TextStyle(
         fontSize: 11,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.1,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.6,
         color: color,
       );
 
   static TextStyle displayTitle(Color color) => TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
-        height: 1.12,
+        fontSize: 32,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -1.1,
+        height: 1.05,
         color: color,
       );
 
   static TextStyle subtitle(Color color) => TextStyle(
         fontSize: 14,
-        height: 1.45,
+        height: 1.4,
         fontWeight: FontWeight.w500,
         color: color,
       );
@@ -53,9 +56,9 @@ abstract final class AppDesign {
       border: Border.all(color: border),
       boxShadow: [
         BoxShadow(
-          color: shadow ?? const Color(0x33000000),
-          blurRadius: 18,
-          offset: const Offset(0, 8),
+          color: shadow ?? const Color(0x22000000),
+          blurRadius: 24,
+          offset: const Offset(0, 10),
         ),
       ],
     );
@@ -69,14 +72,7 @@ abstract final class AppDesign {
     return BoxDecoration(
       color: background,
       borderRadius: BorderRadius.circular(radiusMd),
-      border: Border.all(color: border ?? accent.withValues(alpha: 0.22)),
-      boxShadow: [
-        BoxShadow(
-          color: accent.withValues(alpha: 0.08),
-          blurRadius: 14,
-          offset: const Offset(0, 6),
-        ),
-      ],
+      border: Border.all(color: border ?? accent.withValues(alpha: 0.28)),
     );
   }
 
@@ -91,13 +87,6 @@ abstract final class AppDesign {
         end: Alignment.bottomRight,
         colors: gradient,
       ),
-      boxShadow: [
-        BoxShadow(
-          color: gradient.last.withValues(alpha: 0.28),
-          blurRadius: 20,
-          offset: const Offset(0, 10),
-        ),
-      ],
     );
   }
 }

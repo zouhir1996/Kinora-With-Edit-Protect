@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../services/ad_service.dart';
-import '../../widgets/vault_bottom_nav.dart';
+import '../../shared/widgets/studio_dock.dart';
 import '../privacy/privacy_screen.dart';
 import '../record/record_screen.dart';
 import '../settings/settings_screen.dart';
@@ -90,7 +90,7 @@ class MainShellState extends State<MainShell> {
           const SettingsScreen(),
         ],
       ),
-      bottomNavigationBar: VaultBottomNav(
+      bottomNavigationBar: StudioDock(
         currentTab: _currentTab,
         onTabSelected: _selectTab,
       ),

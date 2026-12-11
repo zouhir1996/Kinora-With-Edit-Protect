@@ -451,7 +451,7 @@ class _VideoAnnotateStudioScreenState extends State<VideoAnnotateStudioScreen> {
                   label: Text(_layerLabel(a)),
                   selectedColor: palette.accent,
                   labelStyle: TextStyle(
-                    color: selected ? Colors.white : palette.textPrimary,
+                    color: selected ? palette.onAccent : palette.textPrimary,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
@@ -676,7 +676,7 @@ class _VideoAnnotateStudioScreenState extends State<VideoAnnotateStudioScreen> {
                 label: Text(q.label),
                 selectedColor: palette.accent,
                 labelStyle: TextStyle(
-                  color: selected ? Colors.white : palette.textPrimary,
+                  color: selected ? palette.onAccent : palette.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
                 onSelected:

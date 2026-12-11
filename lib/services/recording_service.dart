@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../models/recording_preset.dart';
 import 'photos_permission_service.dart';
+import 'recording_preference_service.dart';
 import 'replaykit_service.dart';
 
 class RecordingResult {
@@ -25,9 +26,14 @@ class RecordingService {
 
   bool get isRecording => _appOnlyRecording;
 
-  Future<bool> requestMediaPermissions() async {
-    PhotosPermissionService.unlockLibraryBrowse();
-    return PhotosPermissionService.requestAccess();
+  /// Photos (required to save) and optional microphone for in-app capture.
+  Future<bool> requestMediaPermissions({bool requestMicrophone = false}) async {
+    final photosOk = await PhotosPermissionService.ensureAccess();
+    if (!photosOk.hasAccess) return false;
+    if (requestMicrophone) {
+      await _replayKitService.requestMicrophonePermission();
+    }
+    return true;
   }
 
   /// Opens Apple's broadcast picker for full-device capture.
@@ -112,7 +118,11 @@ class RecordingService {
         );
       }
 
-      final hasAccess = await requestMediaPermissions();
+      final micWanted =
+          await RecordingPreferenceService.loadInAppMicEnabled();
+      final hasAccess = await requestMediaPermissions(
+        requestMicrophone: micWanted,
+      );
       if (!hasAccess) {
         return const RecordingResult(
           success: false,

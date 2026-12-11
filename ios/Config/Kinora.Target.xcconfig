@@ -1,0 +1,9 @@
+// Kinora Target identifiers — NOT linked into the Xcode project yet.
+// See docs/independent_app_identifiers.md before applying.
+
+KINORA_TARGET_APP_BUNDLE_ID = com.kinora.studio
+KINORA_TARGET_BROADCAST_BUNDLE_ID = com.kinora.studio.BroadcastExtension
+KINORA_TARGET_SETUP_UI_BUNDLE_ID = com.kinora.studio.BroadcastSetupUI
+KINORA_TARGET_APP_GROUP = group.com.kinora.studio.shared
+KINORA_TARGET_REPLAYKIT_CHANNEL = kinora/replaykit
+KINORA_TARGET_PHOTOS_CHANNEL = kinora/photos

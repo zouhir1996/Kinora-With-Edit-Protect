@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/storage/preference_keys.dart';
+
 enum AppThemePreference { light, dark, system }
 
 abstract final class ThemePreferenceService {
-  static const _key = 'shrec_theme_mode';
-
   static ThemeMode toThemeMode(AppThemePreference preference) {
     return switch (preference) {
       AppThemePreference.light => ThemeMode.light,
@@ -24,7 +24,8 @@ abstract final class ThemePreferenceService {
 
   static Future<AppThemePreference> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final value = prefs.getString(_key);
+    await PreferenceKeys.migrateIfNeeded(prefs);
+    final value = prefs.getString(PreferenceKeys.themeMode);
     return switch (value) {
       'dark' => AppThemePreference.dark,
       'system' => AppThemePreference.system,
@@ -35,6 +36,7 @@ abstract final class ThemePreferenceService {
 
   static Future<void> save(AppThemePreference preference) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, preference.name);
+    await PreferenceKeys.migrateIfNeeded(prefs);
+    await prefs.setString(PreferenceKeys.themeMode, preference.name);
   }
 }

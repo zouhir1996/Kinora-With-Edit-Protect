@@ -33,7 +33,7 @@ class _ProtectClipPickerScreenState extends State<ProtectClipPickerScreen> {
   Future<void> _loadVideos() async {
     setState(() => _loading = true);
     try {
-      final hasPermission = await _library.hasPermission();
+      final hasPermission = await _library.requestPermission();
       if (!hasPermission) {
         if (!mounted) return;
         setState(() {
@@ -93,6 +93,7 @@ class _ProtectClipPickerScreenState extends State<ProtectClipPickerScreen> {
               ? PhotosPermissionView(
                   message:
                       'Allow Photos access to protect clips and hide sensitive info.',
+                  onAccessChanged: _loadVideos,
                 )
               : _videos.isEmpty
                   ? Center(
