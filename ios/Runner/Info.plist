@@ -31,15 +31,11 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Kinora With Edit &amp; Protect uses the microphone when you record with voice. For full-device capture, turn Microphone on in Apple’s broadcast sheet.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Kinora With Edit &amp; Protect does not use the camera. This note appears because media libraries used for recording and export reference camera APIs on iOS.</string>
-	<!-- Keep limited-library UI under app control (Library / Review flows). -->
+	<string>Kinora With Edit &amp; Protect links media and video frameworks that reference camera APIs on iOS when recording or exporting clips. The app does not take photos or record live camera video.</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- AdMob App ID (required: the Google Mobile Ads SDK crashes at init without it).
-	     TODO(release): replace this Google SAMPLE id with your real AdMob App ID
-	     (format ca-app-pub-8351181326687621~XXXXXXXXXX, from AdMob > Apps > App settings). -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>SKAdNetworkItems</key>

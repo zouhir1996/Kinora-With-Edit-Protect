@@ -1,7 +1,7 @@
 name: sh_rec
 description: Kinora With Edit & Protect — screen studio for iPhone. Record, edit, and protect before you share.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.11.0

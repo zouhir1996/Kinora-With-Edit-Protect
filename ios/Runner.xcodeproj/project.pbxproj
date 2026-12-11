@@ -913,6 +913,10 @@
 				DEVELOPMENT_TEAM = 49B45VHG69;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Kinora With Edit & Protect links media and video frameworks that reference camera APIs on iOS when recording or exporting clips. The app does not take photos or record live camera video.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Kinora With Edit & Protect uses the microphone when you record with voice. For full-device capture, turn Microphone on in Apple's broadcast sheet.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Kinora With Edit & Protect saves screen recordings and edited exports to your Photos library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Kinora With Edit & Protect needs Photos access to save recordings and to open clips you choose to edit, review, or share.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1101,6 +1105,10 @@
 				DEVELOPMENT_TEAM = 49B45VHG69;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Kinora With Edit & Protect links media and video frameworks that reference camera APIs on iOS when recording or exporting clips. The app does not take photos or record live camera video.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Kinora With Edit & Protect uses the microphone when you record with voice. For full-device capture, turn Microphone on in Apple's broadcast sheet.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Kinora With Edit & Protect saves screen recordings and edited exports to your Photos library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Kinora With Edit & Protect needs Photos access to save recordings and to open clips you choose to edit, review, or share.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1126,6 +1134,10 @@
 				DEVELOPMENT_TEAM = 49B45VHG69;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Kinora With Edit & Protect links media and video frameworks that reference camera APIs on iOS when recording or exporting clips. The app does not take photos or record live camera video.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Kinora With Edit & Protect uses the microphone when you record with voice. For full-device capture, turn Microphone on in Apple's broadcast sheet.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Kinora With Edit & Protect saves screen recordings and edited exports to your Photos library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Kinora With Edit & Protect needs Photos access to save recordings and to open clips you choose to edit, review, or share.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

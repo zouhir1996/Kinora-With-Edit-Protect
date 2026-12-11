@@ -29,6 +29,19 @@ workflows:
       - name: Get Flutter packages
         script: flutter packages pub get
 
+      - name: Verify privacy purpose strings
+        script: |
+          set -e
+          PLIST=ios/Runner/Info.plist
+          for KEY in NSCameraUsageDescription NSMicrophoneUsageDescription NSPhotoLibraryUsageDescription NSPhotoLibraryAddUsageDescription; do
+            VALUE=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST" 2>/dev/null || true)
+            if [[ -z "$VALUE" ]]; then
+              echo "ERROR: $KEY is missing from $PLIST (ITMS-90683)."
+              exit 1
+            fi
+            echo "OK $KEY"
+          done
+
       - name: Set up code signing settings on Xcode project
         script: |
           xcode-project use-profiles
