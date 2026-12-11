@@ -19,9 +19,9 @@ workflows:
         # App Group: group.com.kinora.screenrecorder.redact.capture
         
         provisioning_profiles:
-          - provisioning_shrec
-          - provisioning_shrec_broadcast_extension
-          - provisioning_shrec_broadcast_setup_ui
+          - provisioning_capturerec
+          - provisioning_capturerec_broadcast_extension
+          - provisioning_capturerec_broadcast_setup_ui
         certificates:
           - Certificate_aymane
 
