@@ -6,7 +6,7 @@ workflows:
   testFlight:
     name: "Ios Release"
     integrations:
-      app_store_connect: Aymane Korai
+      app_store_connect: ZOUHAIR MOUFARAJ
 
     environment:
       flutter: 3.41.0
@@ -23,7 +23,7 @@ workflows:
           - provisioning_capturerec_broadcast_extension
           - provisioning_capturerec_broadcast_setup_ui
         certificates:
-          - Certificate_aymane
+          - certificate
 
     scripts:
       - name: Get Flutter packages
@@ -55,7 +55,7 @@ workflows:
     publishing:
       email:
         recipients:
-          - impro19dev@gmail.com
+          - moufarijamix50@gmail.com
         notify:
           success: true
           failure: true

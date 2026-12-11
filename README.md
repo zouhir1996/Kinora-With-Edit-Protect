@@ -20,7 +20,7 @@ Signing and recording stay on the existing App Store identifiers:
 - App Group: `group.com.kinora.screenrecorder.redact.capture`
 - Privacy: `https://sites.google.com/view/privacy--az-recorder-/home`
 - Support: `https://sites.google.com/view/sup-az-recorder-screen/home`
-- Support email: `impro19dev@gmail.com`
+- Support email: `moufarijamix50@gmail.com`
 
 The bundle ID and App Group are unchanged on purpose. ReplayKit, the shared recording container, and the current provisioning profiles depend on them.
 

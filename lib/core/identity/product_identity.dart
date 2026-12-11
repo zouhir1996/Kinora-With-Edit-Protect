@@ -26,7 +26,7 @@ abstract final class ProductIdentity {
       'https://sites.google.com/view/privacy--az-recorder-/home';
   static const String supportUrl =
       'https://sites.google.com/view/sup-az-recorder-screen/home';
-  static const String supportEmail = 'impro19dev@gmail.com';
+  static const String supportEmail = 'moufarijamix50@gmail.com';
 
   static const String? appStoreId = null;
 }

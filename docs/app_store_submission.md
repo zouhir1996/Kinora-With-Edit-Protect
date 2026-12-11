@@ -29,7 +29,7 @@ Independent bundle IDs are prepared but **not** active — see
 
 **Support URL:** `https://sites.google.com/view/sup-az-recorder-screen/home`  
 **Privacy Policy URL:** `https://sites.google.com/view/privacy--az-recorder-/home`  
-**Support email:** `impro19dev@gmail.com`
+**Support email:** `moufarijamix50@gmail.com`
 
 **Promotional text:**
 ```
@@ -121,7 +121,7 @@ Do not claim 4K or 60 fps unless that session’s summary shows it.
 - [ ] Public privacy and support page (no login wall)
   - Privacy: `https://sites.google.com/view/privacy--az-recorder-/home`
   - Support: `https://sites.google.com/view/sup-az-recorder-screen/home`
-  - Email: `impro19dev@gmail.com`
+  - Email: `moufarijamix50@gmail.com`
 - [ ] App Privacy matches the privacy manifest, including advertising data
 - [ ] Screenshots show Capture, Library working set, Studio, and Review
 - [ ] Name = Kinora With Edit & Protect
