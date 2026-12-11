@@ -9,8 +9,8 @@ These identifiers are unchanged so existing signing, the App Group, and ReplayKi
 | Target | Bundle ID |
 |--------|-----------|
 | App | `com.kinora.screenrecorder.redact` |
-| Broadcast | `com.kinora.screenrecorder.redact.BroadcastExtension` |
-| Setup UI | `com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI` |
+| Broadcast | `com.kinora.screenrecorder.redact.capture` |
+| Setup UI | `com.kinora.screenrecorder.redact.setup` |
 
 App Group (all three): `group.com.kinora.screenrecorder.redact.capture`
 

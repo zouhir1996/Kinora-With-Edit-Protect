@@ -10,9 +10,9 @@
 abstract final class ActivePlatformIds {
   static const String appBundleId = 'com.kinora.screenrecorder.redact';
   static const String broadcastExtensionBundleId =
-      'com.kinora.screenrecorder.redact.BroadcastExtension';
+      'com.kinora.screenrecorder.redact.capture';
   static const String broadcastSetupUiBundleId =
-      'com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI';
+      'com.kinora.screenrecorder.redact.setup';
   static const String appGroupId =
       'group.com.kinora.screenrecorder.redact.capture';
 

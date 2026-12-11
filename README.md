@@ -16,7 +16,7 @@ Signing and recording stay on the existing App Store identifiers:
 
 - Display name: **Kinora With Edit & Protect**
 - Bundle ID: `com.kinora.screenrecorder.redact`
-- Broadcast extension: `com.kinora.screenrecorder.redact.BroadcastExtension`
+- Broadcast extension: `com.kinora.screenrecorder.redact.capture`
 - App Group: `group.com.kinora.screenrecorder.redact.capture`
 - Privacy: `https://sites.google.com/view/privacy--az-recorder-/home`
 - Support: `https://sites.google.com/view/sup-az-recorder-screen/home`

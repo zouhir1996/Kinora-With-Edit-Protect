@@ -14,8 +14,8 @@ workflows:
         # Named profiles only (do not mix with distribution_type + bundle_identifier).
         # Profiles must match:
         #   com.kinora.screenrecorder.redact
-        #   com.kinora.screenrecorder.redact.BroadcastExtension
-        #   com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI
+        #   com.kinora.screenrecorder.redact.capture
+        #   com.kinora.screenrecorder.redact.setup
         # App Group: group.com.kinora.screenrecorder.redact.capture
         
         provisioning_profiles:
@@ -37,8 +37,8 @@ workflows:
             echo "ERROR: use-profiles did not switch targets to Manual signing."
             echo "Check Codemagic has App Store profiles for:"
             echo "  com.kinora.screenrecorder.redact"
-            echo "  com.kinora.screenrecorder.redact.BroadcastExtension"
-            echo "  com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI"
+            echo "  com.kinora.screenrecorder.redact.capture"
+            echo "  com.kinora.screenrecorder.redact.setup"
             echo "Reference names must match provisioning_profiles in this yaml."
             exit 1
           fi

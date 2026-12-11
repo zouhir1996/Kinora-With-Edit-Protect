@@ -19,143 +19,143 @@ text = path.read_text()
 
 replacements = [
     (
-        "com.kinora.screenrecorder.redact.com.kinora.screenrecorder.redact.BroadcastExtension",
-        "com.kinora.screenrecorder.redact.BroadcastExtension",
+        "com.kinora.screenrecorder.redact.com.kinora.screenrecorder.redact.capture",
+        "com.kinora.screenrecorder.redact.capture",
     ),
     (
-        "com.kinora.screenrecorder.redact.com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
-        "com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
+        "com.kinora.screenrecorder.redact.com.kinora.screenrecorder.redact.setup",
+        "com.kinora.screenrecorder.redact.setup",
     ),
     (
-        "com.kinora.screenrecorder.redact.com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
-        "com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI",
+        "com.kinora.screenrecorder.redact.com.kinora.screenrecorder.redact.setup",
+        "com.kinora.screenrecorder.redact.setup",
     ),
     (
-        "PRODUCT_BUNDLE_IDENTIFIER = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
-        "PRODUCT_BUNDLE_IDENTIFIER = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "PRODUCT_BUNDLE_IDENTIFIER = com.kinora.screenrecorder.redact.setup;",
+        "PRODUCT_BUNDLE_IDENTIFIER = com.kinora.screenrecorder.redact.setup;",
     ),
     (
-        "com.kinora.screenrecorder.redact.BroadcastExtension/com.kinora.screenrecorder.redact.BroadcastExtensionDebug.entitlements",
+        "com.kinora.screenrecorder.redact.capture/com.kinora.screenrecorder.redact.captureDebug.entitlements",
         "BroadcastUploadExtension/BroadcastUploadExtensionDebug.entitlements",
     ),
     (
-        "com.kinora.screenrecorder.redact.BroadcastExtension/com.kinora.screenrecorder.redact.BroadcastExtension.entitlements",
+        "com.kinora.screenrecorder.redact.capture/com.kinora.screenrecorder.redact.capture.entitlements",
         "BroadcastUploadExtension/BroadcastUploadExtension.entitlements",
     ),
     (
-        "com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI/com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI.entitlements",
+        "com.kinora.screenrecorder.redact.setup/com.kinora.screenrecorder.redact.setup.entitlements",
         "BroadcastUploadExtensionSetupUI/BroadcastUploadExtensionSetupUI.entitlements",
     ),
     (
-        "com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI/com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI.entitlements",
+        "com.kinora.screenrecorder.redact.setup/com.kinora.screenrecorder.redact.setup.entitlements",
         "BroadcastUploadExtensionSetupUI/BroadcastUploadExtensionSetupUI.entitlements",
     ),
     (
-        "INFOPLIST_FILE = com.kinora.screenrecorder.redact.BroadcastExtension/Info.plist",
+        "INFOPLIST_FILE = com.kinora.screenrecorder.redact.capture/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtension/Info.plist",
     ),
     (
-        "INFOPLIST_FILE = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI/Info.plist",
+        "INFOPLIST_FILE = com.kinora.screenrecorder.redact.setup/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtensionSetupUI/Info.plist",
     ),
     (
-        "INFOPLIST_FILE = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI/Info.plist",
+        "INFOPLIST_FILE = com.kinora.screenrecorder.redact.setup/Info.plist",
         "INFOPLIST_FILE = BroadcastUploadExtensionSetupUI/Info.plist",
     ),
     (
-        "path = com.kinora.screenrecorder.redact.BroadcastExtension;",
+        "path = com.kinora.screenrecorder.redact.capture;",
         "path = BroadcastUploadExtension;",
     ),
     (
-        "path = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "path = com.kinora.screenrecorder.redact.setup;",
         "path = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "path = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "path = com.kinora.screenrecorder.redact.setup;",
         "path = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "path = com.kinora.screenrecorder.redact.BroadcastExtension.appex",
+        "path = com.kinora.screenrecorder.redact.capture.appex",
         "path = BroadcastUploadExtension.appex",
     ),
     (
-        "path = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
+        "path = com.kinora.screenrecorder.redact.setup.appex",
         "path = BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "path = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
+        "path = com.kinora.screenrecorder.redact.setup.appex",
         "path = BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "name = com.kinora.screenrecorder.redact.BroadcastExtension;",
+        "name = com.kinora.screenrecorder.redact.capture;",
         "name = BroadcastUploadExtension;",
     ),
     (
-        "productName = com.kinora.screenrecorder.redact.BroadcastExtension;",
+        "productName = com.kinora.screenrecorder.redact.capture;",
         "productName = BroadcastUploadExtension;",
     ),
     (
-        "remoteInfo = com.kinora.screenrecorder.redact.BroadcastExtension;",
+        "remoteInfo = com.kinora.screenrecorder.redact.capture;",
         "remoteInfo = BroadcastUploadExtension;",
     ),
     (
-        "name = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "name = com.kinora.screenrecorder.redact.setup;",
         "name = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "name = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "name = com.kinora.screenrecorder.redact.setup;",
         "name = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "productName = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "productName = com.kinora.screenrecorder.redact.setup;",
         "productName = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "productName = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "productName = com.kinora.screenrecorder.redact.setup;",
         "productName = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "remoteInfo = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "remoteInfo = com.kinora.screenrecorder.redact.setup;",
         "remoteInfo = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        "remoteInfo = com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI;",
+        "remoteInfo = com.kinora.screenrecorder.redact.setup;",
         "remoteInfo = BroadcastUploadExtensionSetupUI;",
     ),
     (
-        'PBXNativeTarget "com.kinora.screenrecorder.redact.BroadcastExtension"',
+        'PBXNativeTarget "com.kinora.screenrecorder.redact.capture"',
         'PBXNativeTarget "BroadcastUploadExtension"',
     ),
     (
-        'PBXNativeTarget "com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI"',
+        'PBXNativeTarget "com.kinora.screenrecorder.redact.setup"',
         'PBXNativeTarget "BroadcastUploadExtensionSetupUI"',
     ),
     (
-        'PBXNativeTarget "com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI"',
+        'PBXNativeTarget "com.kinora.screenrecorder.redact.setup"',
         'PBXNativeTarget "BroadcastUploadExtensionSetupUI"',
     ),
     (
-        "/* com.kinora.screenrecorder.redact.BroadcastExtension.appex",
+        "/* com.kinora.screenrecorder.redact.capture.appex",
         "/* BroadcastUploadExtension.appex",
     ),
     (
-        "/* com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
+        "/* com.kinora.screenrecorder.redact.setup.appex",
         "/* BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "/* com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI.appex",
+        "/* com.kinora.screenrecorder.redact.setup.appex",
         "/* BroadcastUploadExtensionSetupUI.appex",
     ),
     (
-        "/* com.kinora.screenrecorder.redact.BroadcastExtension */",
+        "/* com.kinora.screenrecorder.redact.capture */",
         "/* BroadcastUploadExtension */",
     ),
     (
-        "/* com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI */",
+        "/* com.kinora.screenrecorder.redact.setup */",
         "/* BroadcastUploadExtensionSetupUI */",
     ),
     (
-        "/* com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI */",
+        "/* com.kinora.screenrecorder.redact.setup */",
         "/* BroadcastUploadExtensionSetupUI */",
     ),
 ]
@@ -169,7 +169,7 @@ PY
 
 INFO_PLIST="ios/Runner/Info.plist"
 if [[ -f "$INFO_PLIST" ]]; then
-  /usr/libexec/PlistBuddy -c "Set :ReplayKitBroadcastExtensionBundleId com.kinora.screenrecorder.redact.BroadcastExtension" "$INFO_PLIST" 2>/dev/null \
-    || /usr/libexec/PlistBuddy -c "Add :ReplayKitBroadcastExtensionBundleId string com.kinora.screenrecorder.redact.BroadcastExtension" "$INFO_PLIST"
+  /usr/libexec/PlistBuddy -c "Set :ReplayKitBroadcastExtensionBundleId com.kinora.screenrecorder.redact.capture" "$INFO_PLIST" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :ReplayKitBroadcastExtensionBundleId string com.kinora.screenrecorder.redact.capture" "$INFO_PLIST"
   echo "Set ReplayKitBroadcastExtensionBundleId in $INFO_PLIST"
 fi

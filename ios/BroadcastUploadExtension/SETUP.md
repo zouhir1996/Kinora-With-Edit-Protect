@@ -5,8 +5,8 @@
 | Target | Bundle ID |
 |--------|-----------|
 | App (Runner) | `com.kinora.screenrecorder.redact` |
-| Broadcast Upload | `com.kinora.screenrecorder.redact.BroadcastExtension` |
-| Setup UI | `com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI` |
+| Broadcast Upload | `com.kinora.screenrecorder.redact.capture` |
+| Setup UI | `com.kinora.screenrecorder.redact.setup` |
 | App Group | `group.com.kinora.screenrecorder.redact.capture` |
 
 Independent Target IDs are prepared in `docs/independent_app_identifiers.md`
