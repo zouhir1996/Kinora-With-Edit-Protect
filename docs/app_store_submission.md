@@ -12,7 +12,7 @@ These identifiers are unchanged so existing signing, the App Group, and ReplayKi
 | Broadcast | `com.kinora.screenrecorder.redact.BroadcastExtension` |
 | Setup UI | `com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI` |
 
-App Group (all three): `group.com.kinora.screenrecorder.redact.shared`
+App Group (all three): `group.com.kinora.screenrecorder.redact.capture`
 
 Set the Development Team in Xcode before archiving. Do not rename the bundle IDs unless new provisioning profiles and a new App Group are created in the developer account and wired through the extension.
 

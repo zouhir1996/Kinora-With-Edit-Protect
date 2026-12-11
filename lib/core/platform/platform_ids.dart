@@ -14,7 +14,7 @@ abstract final class ActivePlatformIds {
   static const String broadcastSetupUiBundleId =
       'com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI';
   static const String appGroupId =
-      'group.com.kinora.screenrecorder.redact.shared';
+      'group.com.kinora.screenrecorder.redact.capture';
 
   /// Flutter ↔ native method channels currently registered in SceneDelegate.
   static const String replayKitChannel = 'azrecorder/replaykit';

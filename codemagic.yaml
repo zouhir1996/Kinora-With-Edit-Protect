@@ -16,7 +16,7 @@ workflows:
         #   com.kinora.screenrecorder.redact
         #   com.kinora.screenrecorder.redact.BroadcastExtension
         #   com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI
-        # App Group: group.com.kinora.screenrecorder.redact.shared
+        # App Group: group.com.kinora.screenrecorder.redact.capture
         
         provisioning_profiles:
           - provisioning_shrec

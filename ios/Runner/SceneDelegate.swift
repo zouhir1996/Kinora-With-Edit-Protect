@@ -7,7 +7,7 @@ import Photos
 class SceneDelegate: FlutterSceneDelegate {
   private let replayKitChannelName = "azrecorder/replaykit"
   private let replayKitExtensionBundleIdKey = "ReplayKitBroadcastExtensionBundleId"
-  private let appGroupId = "group.com.kinora.screenrecorder.redact.shared"
+  private let appGroupId = "group.com.kinora.screenrecorder.redact.capture"
   private let broadcastStatusKey = "replaykit_broadcast_status"
   private let lastSavedPathKey = "replaykit_last_saved_path"
   private let shouldRefreshVideosKey = "replaykit_should_refresh_videos"

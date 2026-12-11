@@ -7,7 +7,7 @@
 | App (Runner) | `com.kinora.screenrecorder.redact` |
 | Broadcast Upload | `com.kinora.screenrecorder.redact.BroadcastExtension` |
 | Setup UI | `com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI` |
-| App Group | `group.com.kinora.screenrecorder.redact.shared` |
+| App Group | `group.com.kinora.screenrecorder.redact.capture` |
 
 Independent Target IDs are prepared in `docs/independent_app_identifiers.md`
 and `ios/Config/Kinora.Target.xcconfig`. Do not switch until new App IDs and
@@ -15,7 +15,7 @@ profiles exist.
 
 ## App Group
 
-`group.com.kinora.screenrecorder.redact.shared` must be enabled on all three targets
+`group.com.kinora.screenrecorder.redact.capture` must be enabled on all three targets
 (already present in the entitlements).
 
 ## Channels
