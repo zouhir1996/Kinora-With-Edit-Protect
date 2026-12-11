@@ -58,7 +58,7 @@
 		</dict>
 	</array>
 	<key>ReplayKitBroadcastExtensionBundleId</key>
-	<string>com.screenrecorder.kinoraRedact.BroadcastExtension</string>
+	<string>com.kinora.screenrecorder.redact.BroadcastExtension</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>photos-redirect</string>

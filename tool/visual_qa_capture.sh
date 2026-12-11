@@ -4,7 +4,7 @@ set -euo pipefail
 
 UDID="${1:?device udid}"
 LABEL="${2:?label e.g. se}"
-BUNDLE="${3:-com.screenrecorder.kinoraRedact}"
+BUNDLE="${3:-com.kinora.screenrecorder.redact}"
 OUT_DIR="docs/visual_qa_screenshots/${LABEL}"
 mkdir -p "$OUT_DIR"
 

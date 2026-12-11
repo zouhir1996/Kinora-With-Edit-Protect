@@ -8,13 +8,13 @@
 /// Apple Developer + Xcode only after the checklist in
 /// `docs/independent_app_identifiers.md` is complete.
 abstract final class ActivePlatformIds {
-  static const String appBundleId = 'com.screenrecorder.kinoraRedact';
+  static const String appBundleId = 'com.kinora.screenrecorder.redact';
   static const String broadcastExtensionBundleId =
-      'com.screenrecorder.kinoraRedact.BroadcastExtension';
+      'com.kinora.screenrecorder.redact.BroadcastExtension';
   static const String broadcastSetupUiBundleId =
-      'com.screenrecorder.kinoraRedact.BroadcastUploadExtensionSetupUI';
+      'com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI';
   static const String appGroupId =
-      'group.com.screenrecorder.kinoraRedact.shared';
+      'group.com.kinora.screenrecorder.redact.shared';
 
   /// Flutter ↔ native method channels currently registered in SceneDelegate.
   static const String replayKitChannel = 'azrecorder/replaykit';

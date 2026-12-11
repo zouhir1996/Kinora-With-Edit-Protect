@@ -1,7 +1,7 @@
 # Privacy declarations vs SDK behavior
 
 Date: 2026-03-08  
-App: Kinora With Edit & Protect (`com.screenrecorder.kinoraRedact` active signing)
+App: Kinora With Edit & Protect (`com.kinora.screenrecorder.redact` active signing)
 
 ## Verdict
 

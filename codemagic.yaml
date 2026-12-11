@@ -13,10 +13,10 @@ workflows:
       ios_signing:
         # Named profiles only (do not mix with distribution_type + bundle_identifier).
         # Profiles must match:
-        #   com.screenrecorder.kinoraRedact
-        #   com.screenrecorder.kinoraRedact.BroadcastExtension
-        #   com.screenrecorder.kinoraRedact.BroadcastUploadExtensionSetupUI
-        # App Group: group.com.screenrecorder.kinoraRedact.shared
+        #   com.kinora.screenrecorder.redact
+        #   com.kinora.screenrecorder.redact.BroadcastExtension
+        #   com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI
+        # App Group: group.com.kinora.screenrecorder.redact.shared
         
         provisioning_profiles:
           - provisioning_shrec
@@ -36,9 +36,9 @@ workflows:
           if grep -q 'CODE_SIGN_STYLE = Automatic' ios/Runner.xcodeproj/project.pbxproj; then
             echo "ERROR: use-profiles did not switch targets to Manual signing."
             echo "Check Codemagic has App Store profiles for:"
-            echo "  com.screenrecorder.kinoraRedact"
-            echo "  com.screenrecorder.kinoraRedact.BroadcastExtension"
-            echo "  com.screenrecorder.kinoraRedact.BroadcastUploadExtensionSetupUI"
+            echo "  com.kinora.screenrecorder.redact"
+            echo "  com.kinora.screenrecorder.redact.BroadcastExtension"
+            echo "  com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI"
             echo "Reference names must match provisioning_profiles in this yaml."
             exit 1
           fi

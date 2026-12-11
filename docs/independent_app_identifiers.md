@@ -8,10 +8,10 @@ Group, and ReplayKit keep working.
 
 | Item | Value |
 |------|-------|
-| App | `com.screenrecorder.kinoraRedact` |
-| Broadcast | `com.screenrecorder.kinoraRedact.BroadcastExtension` |
-| Setup UI | `com.screenrecorder.kinoraRedact.BroadcastUploadExtensionSetupUI` |
-| App Group | `group.com.screenrecorder.kinoraRedact.shared` |
+| App | `com.kinora.screenrecorder.redact` |
+| Broadcast | `com.kinora.screenrecorder.redact.BroadcastExtension` |
+| Setup UI | `com.kinora.screenrecorder.redact.BroadcastUploadExtensionSetupUI` |
+| App Group | `group.com.kinora.screenrecorder.redact.shared` |
 | Channels | `azrecorder/replaykit`, `azrecorder/photos` |
 
 ## Target (independent Kinora)

@@ -12,7 +12,7 @@ import VideoToolbox
 final class BroadcastVideoWriter {
   private let debug = BroadcastAudioDebugReporter.shared
   private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
-  private let writerQueue = DispatchQueue(label: "com.screenrecorder.kinoraRedact.broadcast.writer")
+  private let writerQueue = DispatchQueue(label: "com.kinora.screenrecorder.redact.broadcast.writer")
 
   private var assetWriter: AVAssetWriter?
   private var videoInput: AVAssetWriterInput?
