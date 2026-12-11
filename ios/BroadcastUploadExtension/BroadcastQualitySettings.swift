@@ -4,7 +4,7 @@ import VideoToolbox
 
 /// App Group keys for encode quality (written by Runner, read by Broadcast Extension).
 enum BroadcastQualityKeys {
-  static let appGroupId = "group.com.screenrecorder.redact.shared"
+  static let appGroupId = "group.com.screenrecorder.kinoraRedact.shared"
   static let preset = "replaykit_quality_preset"
   static let preferHevc = "replaykit_prefer_hevc"
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 UDID="${1:?udid}"
 LABEL="${2:?label}"
-BUNDLE="${3:-com.screenrecorder.redact}"
+BUNDLE="${3:-com.screenrecorder.kinoraRedact}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 OUT="docs/visual_qa_screenshots/${LABEL}_editors"

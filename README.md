@@ -15,9 +15,9 @@ Screen studio for iPhone. Record the screen, edit the clip, and protect sensitiv
 Signing and recording stay on the existing App Store identifiers:
 
 - Display name: **Kinora With Edit & Protect**
-- Bundle ID: `com.screenrecorder.redact`
-- Broadcast extension: `com.screenrecorder.redact.BroadcastExtension`
-- App Group: `group.com.screenrecorder.redact.shared`
+- Bundle ID: `com.screenrecorder.kinoraRedact`
+- Broadcast extension: `com.screenrecorder.kinoraRedact.BroadcastExtension`
+- App Group: `group.com.screenrecorder.kinoraRedact.shared`
 - Privacy: `https://sites.google.com/view/privacy--az-recorder-/home`
 - Support: `https://sites.google.com/view/sup-az-recorder-screen/home`
 - Support email: `impro19dev@gmail.com`

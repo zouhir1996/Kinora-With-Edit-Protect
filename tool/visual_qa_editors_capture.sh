@@ -4,7 +4,7 @@ set -euo pipefail
 
 UDID="${1:?device udid}"
 LABEL="${2:?label e.g. se}"
-BUNDLE="${3:-com.screenrecorder.redact}"
+BUNDLE="${3:-com.screenrecorder.kinoraRedact}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 

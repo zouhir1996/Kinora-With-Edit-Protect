@@ -79,7 +79,7 @@ class BroadcastSetupViewController: UIViewController {
 
   private func userDidCancelSetup() {
     let error = NSError(
-      domain: "com.screenrecorder.redact",
+      domain: "com.screenrecorder.kinoraRedact",
       code: -1,
       userInfo: [NSLocalizedDescriptionKey: "Broadcast setup cancelled."]
     )

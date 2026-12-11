@@ -46,7 +46,7 @@
 - Global recording indicator removes listener on dispose  
 - App Group cleanup skips pending import path  
 - Studio exports do not overwrite source Photos assets  
-- Bundle ID / version still `com.screenrecorder.redact` / `1.1.0` in config  
+- Bundle ID / version still `com.screenrecorder.kinoraRedact` / `1.1.0` in config  
 
 ### Remaining 4A risks (for later / device)
 - FFmpeg long-job memory on multi-minute merges (Phase 4C/4D)  
