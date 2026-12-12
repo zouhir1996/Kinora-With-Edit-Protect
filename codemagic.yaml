@@ -23,7 +23,7 @@ workflows:
           - provisioning_capturerec_broadcast_extension
           - provisioning_capturerec_broadcast_setup_ui
         certificates:
-          - certificate
+          - Certificate_zouhir
 
     scripts:
       - name: Get Flutter packages
